@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEMORA — هوشمندسازی یادگیری</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap"></noscript>
+<style>
+:root {
+  --bg: #0c0e13;
+  --surface: #13161e;
+  --surface-2: #191d28;
+  --surface-3: #202533;
+  --border: #252b3b;
+  --border-strong: #323a50;
+  --text: #eef1f7;
+  --text-muted: #98a1b5;
+  --text-dim: #6c758c;
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --radius: 10px;
+  --font-size: 14px;
+  --pad: 16px;
+  --gap: 14px;
+  --sidebar-w: 244px;
+  --font-sans: 'Vazirmatn', 'Segoe UI', 'Tahoma', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #f0f2f6;
+  --surface-3: #e6e9f0;
+  --border: #dde1ea;
+  --border-strong: #c7cedd;
+  --text: #121621;
+  --text-muted: #525c72;
+  --text-dim: #7c869d;
+}
+[data-theme="midnight"] {
+  --bg: #080d1a;
+  --surface: #0e1629;
+  --surface-2: #14203a;
+  --surface-3: #1b2a4b;
+  --border: #203156;
+  --border-strong: #2d4475;
+  --text: #ebf2ff;
+  --text-muted: #8ea5cf;
+  --text-dim: #5d75a1;
+}
+[data-theme="purple"] {
+  --bg: #0f0b18;
+  --surface: #171224;
+  --surface-2: #1f1830;
+  --surface-3: #281f3f;
+  --border: #31254c;
+  --border-strong: #433368;
+  --text: #f3efff;
+  --text-muted: #a899c9;
+  --text-dim: #746496;
+}
+[data-theme="emerald"] {
+  --bg: #08120f;
+  --surface: #0e1c17;
+  --surface-2: #142620;
+  --surface-3: #1b332b;
+  --border: #213d34;
+  --border-strong: #2f5749;
+  --text: #e9f9f3;
+  --text-muted: #8eb5a7;
+  --text-dim: #5e8577;
+}
+[data-theme="rose"] {
+  --bg: #140a0e;
+  --surface: #1e1016;
+  --surface-2: #28161e;
+  --surface-3: #331c27;
+  --border: #3d222e;
+  --border-strong: #542f40;
+  --text: #fff0f4;
+  --text-muted: #c497a8;
+  --text-dim: #8f6374;
+}
+[data-theme="ocean"] {
+  --bg: #071117;
+  --surface: #0d1c26;
+  --surface-2: #122633;
+  --surface-3: #183242;
+  --border: #1d3c4f;
+  --border-strong: #2a536d;
+  --text: #eaf6fc;
+  --text-muted: #89b0c4;
+  --text-dim: #5c8396;
+}
+
+[data-density="compact"] { --pad: 11px; --gap: 10px; }
+[data-density="comfortable"] { --pad: 20px; --gap: 18px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+svg { display: block; flex-shrink: 0; }
+.ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+.sidebar {
+  background: var(--surface);
+  border-inline-end: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 40;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+.brand-title { font-weight: 700; font-size: 15px; letter-spacing: 0.4px; line-height: 1.2; }
+.brand-sub { font-size: 11px; color: var(--text-muted); }
+
+.nav-group { padding: 10px 10px 4px; }
+.nav-label { font-size: 11px; font-weight: 600; color: var(--text-dim); padding: 4px 10px; margin-bottom: 2px; }
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+  margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.nav-item.active svg { color: var(--accent); }
+.nav-badge {
+  margin-inline-start: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--surface-3);
+  color: var(--text-muted);
+}
+.nav-item.active .nav-badge { background: var(--accent); color: #fff; }
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.main-area { display: flex; flex-direction: column; height: 100vh; overflow: hidden; min-width: 0; }
+.topbar {
+  height: 54px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  flex-shrink: 0;
+}
+.topbar-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-spacer { flex: 1; }
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  min-width: 190px;
+  font-size: 13px;
+}
+.search-trigger:hover { border-color: var(--border-strong); color: var(--text); }
+.kbd {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-dim);
+}
+.content { flex: 1; overflow-y: auto; padding: 20px; min-width: 0; }
+.content-inner { max-width: 1220px; margin: 0 auto; }
+.menu-btn { display: none; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--pad); }
+.card-title { font-size: 14px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-sub { font-size: 12px; color: var(--text-muted); }
+
+.grid { display: grid; gap: var(--gap); }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.span-2 { grid-column: span 2; }
+.flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.wrap { flex-wrap: wrap; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kpi-label { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+.kpi-val { font-size: 24px; font-weight: 700; line-height: 1.15; }
+.kpi-meta { font-size: 11px; color: var(--text-dim); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: var(--accent); }
+.btn-success { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+.btn-warning { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+.btn-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); border-color: transparent; }
+.btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; }
+.btn-lg { height: 42px; padding: 0 20px; font-size: 15px; font-weight: 600; }
+
+.input, .select, .textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  padding: 8px 11px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.12s;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+.textarea { min-height: 92px; resize: vertical; }
+.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+.field { margin-bottom: 12px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.badge-accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.badge-success { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+.badge-warning { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+.badge-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+.switch { position: relative; display: inline-flex; align-items: center; width: 40px; height: 22px; cursor: pointer; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-track { position: absolute; inset: 0; background: var(--surface-3); border: 1px solid var(--border-strong); border-radius: 99px; transition: background 0.15s, border-color 0.15s; }
+.switch-thumb { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted); top: 2px; inset-inline-start: 2px; transition: transform 0.15s, background 0.15s; }
+.switch input:checked + .switch-track { background: var(--accent); border-color: var(--accent); }
+.switch input:checked + .switch-track .switch-thumb { transform: translateX(18px); background: #fff; }
+html[dir="rtl"] .switch input:checked + .switch-track .switch-thumb { transform: translateX(-18px); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: start; vertical-align: middle; }
+th { background: var(--surface-2); font-weight: 600; color: var(--text-muted); font-size: 12px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface-2); }
+
+.study-stage { max-width: 780px; margin: 0 auto; }
+.flashcard {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) + 4px);
+  padding: 28px 26px;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+.flashcard-front { font-size: 20px; font-weight: 600; line-height: 1.65; text-align: center; padding: 12px 0; white-space: pre-wrap; }
+.flashcard-back { border-top: 1px solid var(--border); padding-top: 18px; font-size: 16px; line-height: 1.7; white-space: pre-wrap; }
+.cloze-blank { display: inline-block; padding: 0 10px; border-radius: 6px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); font-weight: 700; }
+.cloze-revealed { display: inline-block; padding: 0 8px; border-radius: 6px; background: var(--success-soft); border: 1px solid var(--success); color: var(--success); font-weight: 700; }
+.formula-box { font-family: var(--font-mono); direction: ltr; unicode-bidi: isolate; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px; padding: 12px 16px; font-size: 18px; text-align: center; margin: 10px auto; display: inline-block; }
+
+.rate-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rate-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 11px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); cursor: pointer; transition: filter 0.12s;
+}
+.rate-btn strong { font-size: 14px; }
+.rate-btn span { font-size: 11px; color: var(--text-muted); }
+.rate-btn.again { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+.rate-btn.hard { border-color: var(--warning); background: var(--warning-soft); color: var(--warning); }
+.rate-btn.good { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+.rate-btn.easy { border-color: var(--info); background: var(--info-soft); color: var(--info); }
+.rate-btn:hover { filter: brightness(1.1); }
+
+.mcq-option {
+  width: 100%; text-align: start; padding: 11px 14px; border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; display: flex; align-items: center; gap: 10px;
+}
+.mcq-option:hover { border-color: var(--accent); }
+.mcq-option.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+.mcq-option.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+.deck-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: border-color 0.12s; }
+.deck-card:hover { border-color: var(--border-strong); }
+.deck-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.progress-bar { height: 6px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.2s; }
+
+.leitner-boxes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.leitner-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; text-align: center; }
+.leitner-box.active { border-color: var(--accent); background: var(--accent-soft); }
+.leitner-num { font-size: 18px; font-weight: 700; }
+.leitner-lbl { font-size: 11px; color: var(--text-muted); }
+
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal-head { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 6px 0; }
+.cal-day { min-height: 68px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+.cal-day:hover { border-color: var(--accent); }
+.cal-day.today { border-color: var(--accent); background: var(--accent-soft); }
+.cal-day.selected { border-color: var(--success); }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-count { font-size: 11px; font-weight: 700; color: var(--warning); align-self: flex-end; }
+
+.mindmap-viewport { width: 100%; height: 490px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; position: relative; cursor: grab; }
+.mindmap-viewport:active { cursor: grabbing; }
+.mindmap-viewport svg { width: 100%; height: 100%; }
+
+.occ-stage { position: relative; width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; min-height: 260px; display: flex; align-items: center; justify-content: center; user-select: none; }
+.occ-wrapper { position: relative; display: inline-block; max-width: 100%; }
+.occ-wrapper img { display: block; max-width: 100%; max-height: 460px; height: auto; pointer-events: none; }
+.occ-rect { position: absolute; border: 2px solid var(--warning); background: rgba(245, 158, 11, 0.85); color: #111; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 3px; }
+.occ-rect.selected { border-color: var(--accent); background: rgba(99, 102, 241, 0.88); color: #fff; }
+.occ-rect.revealed { background: rgba(16, 185, 129, 0.14); border-color: var(--success); color: var(--success); }
+
+.heatmap-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.heatmap-col { display: grid; grid-template-rows: repeat(7, 14px); gap: 4px; }
+.heatmap-cell { border-radius: 3px; background: var(--surface-3); border: 1px solid var(--border); }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.modal { width: 100%; max-width: 580px; max-height: 88vh; background: var(--surface); border: 1px solid var(--border-strong); border-radius: calc(var(--radius) + 2px); display: flex; flex-direction: column; overflow: hidden; }
+.modal-lg { max-width: 780px; }
+.modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+.modal-body { padding: 16px 18px; overflow-y: auto; }
+.modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+.toast-container { position: fixed; bottom: 18px; inset-inline-end: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 200; }
+.toast { background: var(--surface-2); border: 1px solid var(--border-strong); border-inline-start: 3px solid var(--accent); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 13px; min-width: 220px; max-width: 340px; }
+.toast.success { border-inline-start-color: var(--success); }
+.toast.warning { border-inline-start-color: var(--warning); }
+.toast.danger { border-inline-start-color: var(--danger); }
+
+.hidden { display: none !important; }
+.empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted); }
+
+@media (max-width: 980px) {
+  .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; top: 0; bottom: 0; inset-inline-start: 0; transform: translateX(100%); transition: transform 0.18s; width: 256px; }
+  html[dir="ltr"] .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0) !important; }
+  .menu-btn { display: inline-flex; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .span-2 { grid-column: auto; }
+  .rate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search-trigger { min-width: 0; }
+  .search-trigger .search-text, .search-trigger .kbd { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-title">MEMORA</div>
+        <div class="brand-sub" id="brandSub">هوشمندسازی یادگیری</div>
+      </div>
+    </div>
+    <nav id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-sm" id="langToggleBtn" style="width:100%;"></button>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-dim);padding:0 2px;">
+        <span id="envBadge">آفلاین محلی</span>
+        <span class="ltr-num">v1.0.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button class="btn btn-icon menu-btn" id="menuBtn" aria-label="Menu"></button>
+      <div class="topbar-title" id="topbarTitle">داشبورد</div>
+      <div class="topbar-spacer"></div>
+      <button class="search-trigger" id="globalSearchBtn">
+        <span id="searchIconSlot"></span>
+        <span class="search-text" id="searchPlaceholderTxt">جستجوی سریع...</span>
+        <span class="kbd">Ctrl+K</span>
+      </button>
+      <button class="btn btn-primary btn-sm" id="quickStudyBtn"></button>
+    </header>
+    <main class="content">
+      <div class="content-inner" id="viewRoot"></div>
+    </main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast-container" id="toastRoot"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'memora_state_v1';
+  const MS_DAY = 86400000;
+
+  const ICONS = {
+    dashboard: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>',
+    study: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    decks: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
+    mindmaps: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 11.2 16.5 6.8"/><path d="M7.5 12.8 16.5 17.2"/></svg>',
+    occlusion: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="5" fill="currentColor" fill-opacity="0.3"/><circle cx="16.5" cy="15.5" r="2"/></svg>',
+    calendar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    stats: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-6"/></svg>',
+    pomodoro: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>',
+    import: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+    ai: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8L4.3 10.7l5.8 1.9L12 18.4l1.9-5.8 5.8-1.9-5.8-1.9z"/></svg>',
+    extensions: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    menu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    star: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
+    flag: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg>',
+    volume: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+    edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+    undo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
+    folder: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+    pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+    reset: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
+  };
+
+  const I18N = {
+    fa: {
+      brandSub: 'هوشمندسازی یادگیری', searchPlaceholder: 'جستجوی سریع...', startStudy: 'شروع مطالعه', langBtn: 'English (LTR)',
+      navCore: 'یادگیری', navTools: 'ابزارهای هوشمند', navSys: 'سیستم',
+      dashboard: 'داشبورد', study: 'مطالعه اکنون', decks: 'دسته‌های من', mindmaps: 'نقشه ذهنی',
+      occlusion: 'پوشش تصویر', calendar: 'تقویم مرور', stats: 'آمار و گزارش', pomodoro: 'پومودورو',
+      import: 'ورود / خروج داده', ai: 'دستیار هوش مصنوعی', extensions: 'افزونه‌ها', settings: 'تنظیمات',
+      dueToday: 'موعد امروز', newCards: 'کارت جدید', completedToday: 'مرور شده امروز', totalCards: 'کل کارت‌ها',
+      streak: 'زنجیره مطالعه', retention: 'نرخ یادآوری', dailyGoal: 'هدف روزانه', todayPlan: 'برنامه یادگیری امروز',
+      activity7: 'فعالیت ۷ روز گذشته', days: 'روز', reveal: 'نمایش پاسخ', again: 'دوباره', hard: 'سخت',
+      good: 'خوب', easy: 'آسان', noCardsDue: 'آفرین! کارت سررسیدشده‌ای برای این انتخاب وجود ندارد.',
+      allCaughtUp: 'همه مرورها انجام شده است.', undo: 'بازگشت', star: 'ستاره', flag: 'نشان',
+      suspend: 'تعلیق', edit: 'ویرایش', save: 'ذخیره', cancel: 'انصراف', delete: 'حذف', close: 'بستن',
+      createDeck: 'دسته جدید', createFolder: 'پوشه جدید', createCard: 'کارت جدید', deckName: 'نام دسته',
+      folderName: 'نام پوشه', description: 'توضیحات', algorithm: 'الگوریتم زمان‌بندی',
+      modeNormal: 'عادی', modeQuiz: 'آزمون چهارگزینه‌ای', modeWrite: 'تایپی', modeReverse: 'معکوس',
+      modeRandom: 'تمرین تصادفی', modeDifficult: 'کارت‌های سخت', modeCram: 'مرور فشرده',
+      speak: 'پخش صوت', note: 'یادداشت شخصی', exportSvg: 'خروجی SVG', exportMd: 'خروجی Markdown',
+      offlineEnv: 'آفلاین محلی', electronEnv: 'دسکتاپ ویندوز'
+    },
+    en: {
+      brandSub: 'Smart Spaced Learning', searchPlaceholder: 'Quick search...', startStudy: 'Start Studying', langBtn: 'فارسی (RTL)',
+      navCore: 'Learning', navTools: 'Smart Tools', navSys: 'System',
+      dashboard: 'Dashboard', study: 'Study Now', decks: 'My Decks', mindmaps: 'Mind Maps',
+      occlusion: 'Image Occlusion', calendar: 'Calendar', stats: 'Statistics', pomodoro: 'Pomodoro',
+      import: 'Import / Export', ai: 'AI Assistant', extensions: 'Extensions', settings: 'Settings',
+      dueToday: 'Due Today', newCards: 'New Cards', completedToday: 'Completed Today', totalCards: 'Total Cards',
+      streak: 'Study Streak', retention: 'Retention Rate', dailyGoal: 'Daily Goal', todayPlan: "Today's Study Plan",
+      activity7: '7-Day Activity', days: 'days', reveal: 'Show Answer', again: 'Again', hard: 'Hard',
+      good: 'Good', easy: 'Easy', noCardsDue: 'No due cards match this selection.',
+      allCaughtUp: 'All caught up!', undo: 'Undo', star: 'Star', flag: 'Flag',
+      suspend: 'Suspend', edit: 'Edit', save: 'Save', cancel: 'Cancel', delete: 'Delete', close: 'Close',
+      createDeck: 'New Deck', createFolder: 'New Folder', createCard: 'New Card', deckName: 'Deck Name',
+      folderName: 'Folder Name', description: 'Description', algorithm: 'Scheduling Algorithm',
+      modeNormal: 'Normal', modeQuiz: 'Quiz / MCQ', modeWrite: 'Write', modeReverse: 'Reverse',
+      modeRandom: 'Random Practice', modeDifficult: 'Difficult', modeCram: 'Cram',
+      speak: 'Speak', note: 'Personal Note', exportSvg: 'Export SVG', exportMd: 'Export Markdown',
+      offlineEnv: 'Offline Local', electronEnv: 'Windows Desktop'
+    }
+  };
+
+  function t(key) {
+    const lang = state.settings.lang || 'fa';
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function todayStr(dateObj = new Date()) {
+    return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+  }
+
+  function uid(prefix = 'id') {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function normalizeText(str) {
+    return String(str ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function gregorianToJalali(gy, gm, gd) {
+    const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    const gy2 = gm > 2 ? gy + 1 : gy;
+    let days = 355666 + 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+    let jy = -1595 + 33 * Math.floor(days / 12053);
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    return [jy, jm, jd];
+  }
+
+  const JALALI_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const GREG_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  function createDefaultState() {
+    const now = Date.now();
+    const baseSrs = () => ({ due: now - 1000, interval: 0, ease: 2.5, reps: 0, lapses: 0, stability: 0, difficulty: 5, box: 1, lastReview: 0 });
+    return {
+      settings: {
+        lang: 'fa', theme: 'dark', accent: '#6366f1', radius: 10, fontSize: 14, density: 'normal',
+        dailyGoal: 20, defaultAlgo: 'fsrs', fsrsRetention: 0.9, sm2InitialEase: 2.5,
+        newPerDay: 20, reviewsPerDay: 100, notificationsEnabled: true,
+        ttsRate: 1.0, ttsLang: 'en-US', ttsVoice: '', calendarMode: 'jalali',
+        ai: { endpoint: 'https://api.openai.com/v1/chat/completions', apiKey: '', model: 'gpt-4o-mini' },
+        extensions: { mindmaps: true, occlusion: true, calendar: true, pomodoro: true, ai: true, tts: true, leitner: true }
+      },
+      folders: [
+        { id: 'fld-uni', name: 'دانشگاه', color: '#6366f1', collapsed: false },
+        { id: 'fld-lang', name: 'زبان انگلیسی', color: '#10b981', collapsed: false }
+      ],
+      decks: [
+        {
+          id: 'deck-mat', folderId: 'fld-uni', name: 'مهندسی مواد — خواص مکانیکی',
+          description: 'مفاهیم پایه تنش، کرنش، مدول یانگ، سختی و چقرمگی شکست',
+          color: '#6366f1', favorite: true, archived: false, algo: 'fsrs',
+          newPerDay: 15, reviewPerDay: 60, desiredRetention: 0.9, reminderTime: '', createdAt: now
+        },
+        {
+          id: 'deck-en', folderId: 'fld-lang', name: 'English Vocabulary',
+          description: 'واژگان پرکاربرد علمی و آکادمیک با تلفظ و مثال',
+          color: '#10b981', favorite: false, archived: false, algo: 'sm2',
+          newPerDay: 10, reviewPerDay: 40, desiredRetention: 0.9, reminderTime: '', createdAt: now
+        }
+      ],
+      cards: [
+        {
+          id: 'c-mat-1', deckId: 'deck-mat', type: 'basic',
+          front: 'تفاوت اصلی بین تنش مهندسی و تنش حقیقی چیست؟',
+          back: 'تنش مهندسی نسبت نیرو به سطح مقطع اولیه (A0) است، اما تنش حقیقی نسبت نیرو به سطح مقطع لحظه‌ای (Ai) در همان لحظه تغییر شکل می‌باشد.',
+          note: 'در ناحیه گلویی شدن، تنش حقیقی همچنان افزایش می‌یابد.', tags: ['کشش', 'تنش'],
+          starred: true, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-mat-2', deckId: 'deck-mat', type: 'cloze',
+          front: 'در ناحیه الاستیک خطی، نسبت تنش به کرنش برابر با {{c1::مدول یانگ (E)}} است و شیب نمودار تنش-کرنش را نشان می‌دهد.',
+          back: 'قانون هوک: در محدوده تغییر شکل کشسان خطی، تنش متناسب با کرنش است (σ = E·ε).',
+          note: '', tags: ['الاستیک', 'قانون-هوک'], starred: false, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-mat-3', deckId: 'deck-mat', type: 'mcq',
+          front: 'کدام آزمون برای اندازه‌گیری انرژی جذب‌شده در شکست ضربه‌ای استفاده می‌شود؟',
+          back: 'آزمون شارپی (Charpy) انرژی لازم برای شکست نمونه شیاردار را بر اثر ضربه پاندول اندازه‌گیری می‌کند.',
+          options: ['آزمون برینل (Brinell)', 'آزمون شارپی (Charpy)', 'آزمون خزش (Creep)', 'آزمون خستگی (Fatigue)'],
+          answerIndex: 1, note: '', tags: ['چقرمگی', 'ضربه'], starred: false, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-mat-4', deckId: 'deck-mat', type: 'formula',
+          front: 'فرمول تنش مهندسی در آزمون کشش تک‌محوره چیست؟',
+          back: 'نیروی اعمالی (F) تقسیم بر مساحت مقطع اولیه نمونه (A0).',
+          formula: 'σ = F / A₀', note: 'واحد رایج در SI مگاپاسکال (MPa = N/mm²) است.',
+          tags: ['فرمول', 'تنش'], starred: false, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-mat-5', deckId: 'deck-mat', type: 'basic',
+          front: 'تنش تسلیم با روش انحراف ۰.۲٪ (0.2% Offset) چه زمانی به کار می‌رود؟',
+          back: 'برای فلزاتی که گذار مشخصی از ناحیه الاستیک به پلاستیک ندارند (مانند آلومینیوم و فولادهای آلیاژی)؛ خطی موازی ناحیه خطی از کرنش ۰.۰۰۲ رسم می‌شود.',
+          note: '', tags: ['تسلیم', 'نمودار'], starred: false, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-mat-6', deckId: 'deck-mat', type: 'cloze',
+          front: 'مقاومت یک ماده در برابر فرورفتن جسم سخت‌تر در سطح آن {{c1::سختی (Hardness)}} نام دارد.',
+          back: 'روش‌های رایج سختی‌سنجی شامل برینل، راکول و ویکرز هستند.',
+          note: '', tags: ['سختی'], starred: false, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-en-1', deckId: 'deck-en', type: 'vocab', word: 'Ductility', phonetic: '/dʌkˈtɪləti/',
+          meaning: 'شکل‌پذیری / چکش‌خواری', example: 'Copper has high ductility, making it ideal for drawing into thin wires.',
+          translation: 'مس شکل‌پذیری بالایی دارد و برای کشیده شدن به سیم‌های نازک ایده‌آل است.',
+          front: 'Ductility', back: 'شکل‌پذیری / چکش‌خواری', note: '', tags: ['materials', 'academic'],
+          starred: true, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-en-2', deckId: 'deck-en', type: 'vocab', word: 'Resilient', phonetic: '/rɪˈzɪljənt/',
+          meaning: 'انعطاف‌پذیر، دارای تاب‌آوری', example: 'A resilient system recovers quickly after unexpected stress.',
+          translation: 'یک سیستم تاب‌آور پس از فشار غیرمنتظره به‌سرعت بازیابی می‌شود.',
+          front: 'Resilient', back: 'انعطاف‌پذیر، دارای تاب‌آوری', note: '', tags: ['academic'],
+          starred: false, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-en-3', deckId: 'deck-en', type: 'vocab', word: 'Empirical', phonetic: '/ɪmˈpɪrɪkəl/',
+          meaning: 'تجربی، مبتنی بر مشاهده و آزمایش', example: 'Their conclusion was supported by empirical evidence from three labs.',
+          translation: 'نتیجه‌گیری آن‌ها با شواهد تجربی سه آزمایشگاه پشتیبانی شد.',
+          front: 'Empirical', back: 'تجربی، مبتنی بر مشاهده و آزمایش', note: '', tags: ['research'],
+          starred: false, flagged: false, suspended: false, srs: baseSrs()
+        },
+        {
+          id: 'c-en-4', deckId: 'deck-en', type: 'vocab', word: 'Synthesize', phonetic: '/ˈsɪnθəsaɪz/',
+          meaning: 'ترکیب کردن، سنتز کردن', example: 'Good researchers synthesize findings across multiple studies.',
+          translation: 'پژوهشگران خوب یافته‌های چندین مطالعه را با هم ترکیب می‌کنند.',
+          front: 'Synthesize', back: 'ترکیب کردن، سنتز کردن', note: '', tags: ['research'],
+          starred: false, flagged: false, suspended: false, srs: baseSrs()
+        }
+      ],
+      reviewLogs: [],
+      focusLogs: [],
+      mindmaps: [
+        {
+          id: 'mm-1', title: 'خواص مکانیکی مواد',
+          markdown: '# خواص مکانیکی مواد\n## رفتار کششی\n### تنش مهندسی (F/A0)\n### کرنش مهندسی (ΔL/L0)\n### مدول یانگ (E)\n## سختی\n### برینل (HB)\n### راکول (HRC)\n### ویکرز (HV)\n## چقرمگی و شکست\n### شکست ترد\n### شکست نرم\n### آزمون شارپی',
+          updatedAt: now
+        }
+      ],
+      streak: 0,
+      lastStudyDate: '',
+      lastRemindedMap: {}
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const def = createDefaultState();
+      return {
+        ...def, ...parsed,
+        settings: {
+          ...def.settings, ...(parsed.settings || {}),
+          ai: { ...def.settings.ai, ...((parsed.settings && parsed.settings.ai) || {}) },
+          extensions: { ...def.settings.extensions, ...((parsed.settings && parsed.settings.extensions) || {}) }
+        }
+      };
+    } catch (_e) { return createDefaultState(); }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (_e) { toast(state.settings.lang === 'fa' ? 'خطا در ذخیره‌سازی محلی' : 'Could not save locally.', 'danger'); }
+  }
+
+  let state = loadState();
+  let activeView = 'dashboard';
+  let settingsSearch = '';
+
+  const studySession = { deckId: 'all', mode: 'normal', queue: [], currentId: null, revealed: false, mcqPicked: null, writeInput: '', history: [], completedInSession: 0 };
+  const deckFilter = { search: '', folderId: 'all', sort: 'name', showArchived: false, selectedDeckId: null };
+  const mmState = { activeId: state.mindmaps[0]?.id || '', zoom: 1, panX: 0, panY: 0, search: '', collapsed: {}, dragging: false, startX: 0, startY: 0 };
+  const occState = { imgData: '', deckId: state.decks[0]?.id || '', masks: [], selectedId: null, drawing: false, startX: 0, startY: 0, tempRect: null, previewMode: false };
+  const calState = { offsetMonth: 0, selectedDate: todayStr() };
+  const impState = { rawText: '', parsed: [], targetDeckId: state.decks[0]?.id || '', skipDuplicates: true };
+  const aiState = { prompt: '', status: '', suggestions: [], loading: false };
+  const pomoState = { mode: 'work', workMin: 25, shortMin: 5, longMin: 15, secondsLeft: 25 * 60, running: false, timerId: null, deckId: state.decks[0]?.id || '' };
+
+  function hexToRgba(hex, alpha) {
+    const c = hex.replace('#', '');
+    if (c.length !== 6) return `rgba(99,102,241,${alpha})`;
+    return `rgba(${parseInt(c.slice(0, 2), 16)},${parseInt(c.slice(2, 4), 16)},${parseInt(c.slice(4, 6), 16)},${alpha})`;
+  }
+
+  function applyAppearance() {
+    const s = state.settings;
+    const html = document.documentElement;
+    html.setAttribute('data-theme', s.theme || 'dark');
+    html.setAttribute('data-density', s.density || 'normal');
+    html.setAttribute('lang', s.lang || 'fa');
+    html.setAttribute('dir', s.lang === 'en' ? 'ltr' : 'rtl');
+    html.style.setProperty('--accent', s.accent || '#6366f1');
+    html.style.setProperty('--accent-soft', hexToRgba(s.accent || '#6366f1', 0.14));
+    html.style.setProperty('--radius', `${Number(s.radius) || 10}px`);
+    html.style.setProperty('--font-size', `${Number(s.fontSize) || 14}px`);
+
+    const envEl = document.getElementById('envBadge');
+    if (envEl) envEl.textContent = (window.memoraAPI && window.memoraAPI.isElectron) ? t('electronEnv') : t('offlineEnv');
+    document.getElementById('brandSub').textContent = t('brandSub');
+    document.getElementById('langToggleBtn').textContent = t('langBtn');
+    document.getElementById('searchPlaceholderTxt').textContent = t('searchPlaceholder');
+    document.getElementById('quickStudyBtn').innerHTML = `${ICONS.play} <span>${t('startStudy')}</span>`;
+  }
+
+  function toast(msg, type = 'info') {
+    const root = document.getElementById('toastRoot');
+    if (!root) return;
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  async function sendNativeNotification(title, body) {
+    if (!state.settings.notificationsEnabled) return;
+    try {
+      if (window.memoraAPI && typeof window.memoraAPI.notify === 'function') {
+        await window.memoraAPI.notify(title, body);
+        return;
+      }
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
+        return;
+      }
+    } catch (_e) {}
+    toast(`${title}: ${body}`, 'warning');
+  }
+
+  function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+  function openModal({ title, bodyHtml, footHtml = '', large = false, onMount = null }) {
+    const root = document.getElementById('modalRoot');
+    root.innerHTML = `<div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal ${large ? 'modal-lg' : ''}" role="dialog" aria-modal="true">
+        <div class="modal-head"><span>${escapeHtml(title)}</span>
+          <button class="btn btn-icon btn-ghost" id="modalCloseBtn" aria-label="${t('close')}">${ICONS.close}</button>
+        </div>
+        <div class="modal-body">${bodyHtml}</div>
+        ${footHtml ? `<div class="modal-foot">${footHtml}</div>` : ''}
+      </div></div>`;
+    root.querySelector('#modalCloseBtn').addEventListener('click', closeModal);
+    root.querySelector('#modalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'modalBackdrop') closeModal(); });
+    if (onMount) onMount(root);
+  }
+  function confirmModal(message, onConfirm) {
+    openModal({
+      title: state.settings.lang === 'fa' ? 'تأیید عملیات' : 'Confirm',
+      bodyHtml: `<p style="margin:4px 0 0;">${escapeHtml(message)}</p>`,
+      footHtml: `<button class="btn" id="cfmCancel">${t('cancel')}</button><button class="btn btn-danger" id="cfmOk">${t('delete')}</button>`,
+      onMount: (root) => {
+        root.querySelector('#cfmCancel').addEventListener('click', closeModal);
+        root.querySelector('#cfmOk').addEventListener('click', () => { closeModal(); onConfirm(); });
+      }
+    });
+  }
+
+  function getDeckById(id) { return state.decks.find(d => d.id === id); }
+  function getAlgoForCard(card) { const d = getDeckById(card.deckId); return (d && d.algo) || state.settings.defaultAlgo || 'fsrs'; }
+
+  function computeSchedule(card, rating, algoOverride = null) {
+    const now = Date.now();
+    const s = { ...card.srs };
+    const deck = getDeckById(card.deckId);
+    const algo = algoOverride || (deck && deck.algo) || state.settings.defaultAlgo || 'fsrs';
+    const r = Math.min(0.97, Math.max(0.7, Number((deck && deck.desiredRetention) || state.settings.fsrsRetention || 0.9)));
+
+    if (algo === 'leitner') {
+      const intervals = [1, 2, 4, 8, 16];
+      let box = Math.min(5, Math.max(1, s.box || 1));
+      if (rating === 1) { box = 1; s.lapses = (s.lapses || 0) + 1; }
+      else if (rating === 3) box = Math.min(5, box + 1);
+      else if (rating === 4) box = Math.min(5, box + 2);
+      s.box = box;
+      s.reps = (s.reps || 0) + (rating === 1 ? 0 : 1);
+      s.interval = rating === 1 ? 0 : intervals[box - 1];
+      s.due = rating === 1 ? now + 600000 : now + s.interval * MS_DAY;
+      s.lastReview = now;
+      return s;
+    }
+
+    if (algo === 'sm2') {
+      let ease = s.ease || state.settings.sm2InitialEase || 2.5;
+      let reps = s.reps || 0;
+      let interval = s.interval || 0;
+      if (rating === 1) { reps = 0; interval = 0; ease = Math.max(1.3, ease - 0.2); s.lapses = (s.lapses || 0) + 1; }
+      else if (rating === 2) { interval = reps === 0 ? 1 : Math.max(1, Math.round(interval * 1.2)); ease = Math.max(1.3, ease - 0.15); reps++; }
+      else if (rating === 3) { interval = reps === 0 ? 1 : reps === 1 ? 6 : Math.max(1, Math.round(interval * ease)); reps++; }
+      else { interval = reps === 0 ? 4 : Math.max(2, Math.round(interval * ease * 1.3)); ease = Math.min(3.5, ease + 0.15); reps++; }
+      s.ease = Number(ease.toFixed(2)); s.reps = reps; s.interval = interval;
+      s.box = Math.min(5, Math.max(1, interval >= 16 ? 5 : interval >= 8 ? 4 : interval >= 4 ? 3 : interval >= 1 ? 2 : 1));
+      s.due = interval === 0 ? now + 600000 : now + interval * MS_DAY;
+      s.lastReview = now;
+      return s;
+    }
+
+    let D = Math.min(10, Math.max(1, s.difficulty || 5));
+    let S = s.stability || 0;
+    const elapsedDays = s.lastReview ? Math.max(0, (now - s.lastReview) / MS_DAY) : 0;
+    const R = S > 0 ? Math.pow(1 + elapsedDays / (9 * S), -1) : 0.9;
+    const factorFromR = 9 * (1 / r - 1);
+    if (rating === 1) {
+      D = Math.min(10, D + 0.9); S = Math.max(0.4, S > 0 ? S * 0.35 : 0.4);
+      s.lapses = (s.lapses || 0) + 1; s.reps = 0; s.interval = 0; s.due = now + 600000;
+    } else {
+      if (S === 0) {
+        S = rating === 2 ? 1.2 : rating === 3 ? 2.5 : 5.0;
+        D = rating === 2 ? Math.min(10, D + 0.4) : rating === 3 ? D : Math.max(1, D - 0.6);
+      } else {
+        const growth = Math.exp(0.55) * (11 - D) * Math.pow(S, -0.15) * (Math.exp(0.6 * (1 - R)) - 1 + 0.35);
+        S = Math.max(1, S * (1 + growth * 0.45) * (rating === 2 ? 0.85 : 1) * (rating === 4 ? 1.35 : 1));
+        D = Math.min(10, Math.max(1, D + (rating === 2 ? 0.35 : rating === 3 ? -0.1 : -0.55)));
+      }
+      const nextDays = Math.max(1, Math.round(S * factorFromR));
+      s.interval = nextDays; s.reps = (s.reps || 0) + 1; s.due = now + nextDays * MS_DAY;
+    }
+    s.stability = Number(S.toFixed(2)); s.difficulty = Number(D.toFixed(2));
+    s.box = Math.min(5, Math.max(1, s.interval >= 16 ? 5 : s.interval >= 8 ? 4 : s.interval >= 4 ? 3 : s.interval >= 1 ? 2 : 1));
+    s.lastReview = now;
+    return s;
+  }
+
+  function formatInterval(srs) {
+    if (!srs || srs.interval === 0) return state.settings.lang === 'fa' ? '۱۰ دقیقه' : '10m';
+    return srs.interval < 30 ? (state.settings.lang === 'fa' ? `${srs.interval} روز` : `${srs.interval}d`) : `${(srs.interval / 30).toFixed(1)}mo`;
+  }
+
+  function isCardDue(card) {
+    if (card.suspended) return false;
+    const deck = getDeckById(card.deckId);
+    if (deck && deck.archived) return false;
+    const end = new Date(); end.setHours(23, 59, 59, 999);
+    return (card.srs?.due || 0) <= end.getTime();
+  }
+
+  function getDeckStats(deckId) {
+    const cards = state.cards.filter(c => c.deckId === deckId && !c.suspended);
+    return {
+      total: cards.length,
+      due: cards.filter(isCardDue).length,
+      fresh: cards.filter(c => (c.srs?.reps || 0) === 0 && (c.srs?.lapses || 0) === 0).length,
+      mastered: cards.filter(c => (c.srs?.interval || 0) >= 8).length
+    };
+  }
+
+  function getGlobalMetrics() {
+    const activeIds = new Set(state.decks.filter(d => !d.archived).map(d => d.id));
+    const cards = state.cards.filter(c => activeIds.has(c.deckId) && !c.suspended);
+    const tStr = todayStr();
+    const totalLogs = state.reviewLogs.length;
+    const passed = state.reviewLogs.filter(l => l.rating >= 2).length;
+    const logDates = new Set(state.reviewLogs.map(l => l.date));
+    let streak = 0; const d = new Date();
+    if (!logDates.has(todayStr(d))) d.setDate(d.getDate() - 1);
+    while (logDates.has(todayStr(d))) { streak++; d.setDate(d.getDate() - 1); }
+    return {
+      due: cards.filter(isCardDue).length,
+      fresh: cards.filter(c => (c.srs?.reps || 0) === 0 && (c.srs?.lapses || 0) === 0).length,
+      completedToday: state.reviewLogs.filter(l => l.date === tStr).length,
+      totalCards: state.cards.length,
+      totalDecks: state.decks.filter(d => !d.archived).length,
+      streak,
+      retention: totalLogs ? Math.round((passed / totalLogs) * 100) : 0
+    };
+  }
+
+  function speakText(text, langOverride = null) {
+    if (!state.settings.extensions.tts) return;
+    if (!('speechSynthesis' in window)) { toast('Speech synthesis unavailable', 'warning'); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text || '').replace(/\{\{c\d+::(.*?)\}\}/g, '$1'));
+      u.rate = Number(state.settings.ttsRate) || 1.0;
+      u.lang = langOverride || state.settings.ttsLang || 'en-US';
+      window.speechSynthesis.speak(u);
+    } catch (_e) { toast('Audio playback error', 'danger'); }
+  }
+
+  function getNavSchema() {
+    const ext = state.settings.extensions;
+    const dueCount = getGlobalMetrics().due;
+    return [
+      { label: t('navCore'), items: [
+        { id: 'dashboard', icon: 'dashboard', text: t('dashboard') },
+        { id: 'study', icon: 'study', text: t('study'), badge: dueCount || '' },
+        { id: 'decks', icon: 'decks', text: t('decks'), badge: state.decks.filter(d => !d.archived).length }
+      ]},
+      { label: t('navTools'), items: [
+        ext.mindmaps && { id: 'mindmaps', icon: 'mindmaps', text: t('mindmaps') },
+        ext.occlusion && { id: 'occlusion', icon: 'occlusion', text: t('occlusion') },
+        ext.calendar && { id: 'calendar', icon: 'calendar', text: t('calendar') },
+        { id: 'stats', icon: 'stats', text: t('stats') },
+        ext.pomodoro && { id: 'pomodoro', icon: 'pomodoro', text: t('pomodoro') },
+        { id: 'import', icon: 'import', text: t('import') },
+        ext.ai && { id: 'ai', icon: 'ai', text: t('ai') }
+      ].filter(Boolean)},
+      { label: t('navSys'), items: [
+        { id: 'extensions', icon: 'extensions', text: t('extensions') },
+        { id: 'settings', icon: 'settings', text: t('settings') }
+      ]}
+    ];
+  }
+
+  function renderSidebar() {
+    const nav = document.getElementById('sidebarNav');
+    nav.innerHTML = getNavSchema().map(g => `<div class="nav-group"><div class="nav-label">${escapeHtml(g.label)}</div>
+      ${g.items.map(it => `<button class="nav-item ${activeView === it.id ? 'active' : ''}" data-nav="${it.id}">
+        ${ICONS[it.icon]}<span>${escapeHtml(it.text)}</span>
+        ${it.badge !== undefined && it.badge !== '' ? `<span class="nav-badge ltr-num">${it.badge}</span>` : ''}
+      </button>`).join('')}</div>`).join('');
+    nav.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => {
+      navigate(btn.dataset.nav); document.getElementById('sidebar').classList.remove('open');
+    }));
+    document.getElementById('topbarTitle').textContent = t(activeView);
+  }
+
+  function navigate(viewId) {
+    activeView = viewId;
+    if (viewId === 'study' && studySession.queue.length === 0) buildStudyQueue(studySession.deckId, studySession.mode);
+    render();
+  }
+
+  function buildStudyQueue(deckId = 'all', mode = 'normal') {
+    studySession.deckId = deckId; studySession.mode = mode; studySession.revealed = false;
+    studySession.mcqPicked = null; studySession.writeInput = '';
+    const activeIds = new Set(state.decks.filter(d => !d.archived).map(d => d.id));
+    let pool = state.cards.filter(c => activeIds.has(c.deckId) && !c.suspended);
+    if (deckId !== 'all') pool = pool.filter(c => c.deckId === deckId);
+    if (mode === 'normal' || mode === 'reverse' || mode === 'write') pool = pool.filter(isCardDue);
+    else if (mode === 'quiz') { const mcqs = pool.filter(c => c.type === 'mcq'); pool = mcqs.length ? mcqs : pool; }
+    else if (mode === 'difficult') {
+      pool = pool.filter(c => (c.srs?.lapses || 0) > 0 || (c.srs?.difficulty || 5) >= 6 || c.flagged);
+      if (!pool.length) pool = state.cards.filter(c => (deckId === 'all' ? activeIds.has(c.deckId) : c.deckId === deckId) && !c.suspended).slice(0, 6);
+    } else if (mode === 'random') pool = [...pool].sort(() => Math.random() - 0.5);
+    studySession.queue = pool.map(c => c.id);
+    studySession.currentId = studySession.queue[0] || null;
+  }
+
+  function startStudyForDeck(deckId = 'all', mode = 'normal') {
+    studySession.history = []; studySession.completedInSession = 0;
+    buildStudyQueue(deckId, mode); activeView = 'study'; render();
+  }
+
+  function rateCurrentCard(rating) {
+    const card = state.cards.find(c => c.id === studySession.currentId);
+    if (!card) return;
+    const prevSrs = { ...card.srs }; const prevQueue = [...studySession.queue]; const logId = uid('log');
+    card.srs = computeSchedule(card, rating);
+    const tStr = todayStr();
+    state.reviewLogs.push({ id: logId, cardId: card.id, deckId: card.deckId, rating, date: tStr, ts: Date.now() });
+    state.lastStudyDate = tStr; studySession.completedInSession++;
+    studySession.history.push({ cardId: card.id, prevSrs, prevQueue, logId });
+    studySession.queue.shift();
+    if (rating === 1) studySession.queue.splice(Math.min(2, studySession.queue.length), 0, card.id);
+    studySession.currentId = studySession.queue[0] || null;
+    studySession.revealed = false; studySession.mcqPicked = null; studySession.writeInput = '';
+    saveState(); render();
+  }
+
+  function undoLastReview() {
+    const last = studySession.history.pop(); if (!last) return;
+    const card = state.cards.find(c => c.id === last.cardId); if (card) card.srs = last.prevSrs;
+    state.reviewLogs = state.reviewLogs.filter(l => l.id !== last.logId);
+    studySession.queue = last.prevQueue; studySession.currentId = studySession.queue[0] || null;
+    studySession.revealed = false; studySession.completedInSession = Math.max(0, studySession.completedInSession - 1);
+    saveState(); render(); toast(state.settings.lang === 'fa' ? 'آخرین پاسخ بازگردانده شد' : 'Last answer undone');
+  }
+
+  function renderLeitnerBoxesHtml(highlightBox = 0) {
+    const counts = [0, 0, 0, 0, 0];
+    state.cards.forEach(c => { counts[Math.min(5, Math.max(1, c.srs?.box || 1)) - 1]++; });
+    return `<div class="leitner-boxes">${counts.map((cnt, idx) => `
+      <div class="leitner-box ${highlightBox === idx + 1 ? 'active' : ''}">
+        <div class="leitner-num ltr-num">${cnt}</div>
+        <div class="leitner-lbl">${state.settings.lang === 'fa' ? `جعبه ${idx + 1}` : `Box ${idx + 1}`}</div>
+      </div>`).join('')}</div>`;
+  }
+
+  function renderDashboard(root) {
+    const m = getGlobalMetrics();
+    const goal = Math.max(1, Number(state.settings.dailyGoal) || 20);
+    const pct = Math.min(100, Math.round((m.completedToday / goal) * 100));
+    const r = 46, circ = 2 * Math.PI * r, dashOffset = circ * (1 - pct / 100);
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i); const key = todayStr(d);
+      days.push({ key, count: state.reviewLogs.filter(l => l.date === key).length, lbl: d.toLocaleDateString(state.settings.lang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'short' }) });
+    }
+    const maxCount = Math.max(4, ...days.map(x => x.count));
+    const dueDecks = state.decks.filter(d => !d.archived).map(d => ({ deck: d, stats: getDeckStats(d.id) }));
+
+    root.innerHTML = `
+      <div class="grid grid-6 mb-3">
+        <div class="kpi"><div class="kpi-label">${t('dueToday')}</div><div class="kpi-val ltr-num" style="color:var(--warning);">${m.due}</div><div class="kpi-meta">${t('decks')}: <span class="ltr-num">${m.totalDecks}</span></div></div>
+        <div class="kpi"><div class="kpi-label">${t('newCards')}</div><div class="kpi-val ltr-num" style="color:var(--info);">${m.fresh}</div><div class="kpi-meta">${state.settings.lang === 'fa' ? 'آماده یادگیری' : 'Ready'}</div></div>
+        <div class="kpi"><div class="kpi-label">${t('completedToday')}</div><div class="kpi-val ltr-num" style="color:var(--success);">${m.completedToday}</div><div class="kpi-meta">${t('dailyGoal')}: <span class="ltr-num">${goal}</span></div></div>
+        <div class="kpi"><div class="kpi-label">${t('totalCards')}</div><div class="kpi-val ltr-num">${m.totalCards}</div><div class="kpi-meta">${state.folders.length} ${state.settings.lang === 'fa' ? 'پوشه' : 'folders'}</div></div>
+        <div class="kpi"><div class="kpi-label">${t('streak')}</div><div class="kpi-val ltr-num" style="color:var(--accent);">${m.streak}</div><div class="kpi-meta">${t('days')}</div></div>
+        <div class="kpi"><div class="kpi-label">${t('retention')}</div><div class="kpi-val ltr-num">${state.reviewLogs.length ? m.retention + '%' : '—'}</div><div class="kpi-meta">${state.reviewLogs.length} ${state.settings.lang === 'fa' ? 'مرور' : 'reviews'}</div></div>
+      </div>
+
+      <div class="grid grid-3 mb-3">
+        <div class="card span-2">
+          <div class="card-title"><span>${t('todayPlan')}</span><button class="btn btn-primary btn-sm" id="dashStartAll">${ICONS.play} ${t('startStudy')}</button></div>
+          <div class="flex-col gap-2">
+            ${dueDecks.map(({ deck, stats }) => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;">
+                <div style="min-width:0;display:flex;align-items:center;gap:10px;">
+                  <span class="deck-dot" style="background:${escapeHtml(deck.color)};"></span>
+                  <div style="min-width:0;">
+                    <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(deck.name)}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">${deck.algo.toUpperCase()} • ${stats.total} cards • ${stats.mastered} mastered</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="badge ${stats.due ? 'badge-warning' : 'badge-success'} ltr-num">${stats.due} due</span>
+                  <button class="btn btn-sm" data-study-deck="${deck.id}">${t('startStudy')}</button>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="card flex-col items-center justify-between" style="text-align:center;">
+          <div class="card-title" style="width:100%;">${t('dailyGoal')}</div>
+          <svg width="132" height="132" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="10"/>
+            <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" transform="rotate(-90 60 60)"/>
+            <text x="60" y="58" text-anchor="middle" fill="var(--text)" font-size="22" font-weight="700">${pct}%</text>
+            <text x="60" y="75" text-anchor="middle" fill="var(--text-muted)" font-size="11">${m.completedToday} / ${goal}</text>
+          </svg>
+          <div class="card-sub">${m.completedToday >= goal ? (state.settings.lang === 'fa' ? 'هدف امروز تکمیل شد!' : 'Goal reached!') : (state.settings.lang === 'fa' ? `${goal - m.completedToday} مرور باقی مانده` : `${goal - m.completedToday} remaining`)}</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><span>${t('activity7')}</span><span class="card-sub ltr-num">${days.reduce((a, b) => a + b.count, 0)} reviews</span></div>
+          <svg width="100%" height="170" viewBox="0 0 420 170">
+            ${days.map((d, i) => {
+              const bw = 38, x = 18 + i * 56, h = Math.round((d.count / maxCount) * 110), y = 132 - h;
+              return `<rect x="${x}" y="22" width="${bw}" height="110" rx="5" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1"/>
+                <rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0, h)}" rx="5" fill="${d.count ? 'var(--accent)' : 'transparent'}"/>
+                <text x="${x + bw / 2}" y="${Math.max(16, y - 5)}" text-anchor="middle" fill="var(--text-muted)" font-size="11">${d.count}</text>
+                <text x="${x + bw / 2}" y="152" text-anchor="middle" fill="var(--text-dim)" font-size="11">${escapeHtml(d.lbl)}</text>`;
+            }).join('')}
+          </svg>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>${state.settings.lang === 'fa' ? 'توزیع جعبه‌های لایتنر' : 'Leitner 5-Box Distribution'}</span><span class="badge badge-accent">Live</span></div>
+          ${renderLeitnerBoxesHtml()}
+          <div class="card-sub mt-3">${state.settings.lang === 'fa' ? 'تمام معیارها و نمودارها مستقیماً از کارت‌ها و تاریخچه واقعی مرور محاسبه می‌شوند.' : 'All metrics are computed dynamically from real cards and review logs.'}</div>
+        </div>
+      </div>`;
+
+    root.querySelector('#dashStartAll').addEventListener('click', () => startStudyForDeck('all', 'normal'));
+    root.querySelectorAll('[data-study-deck]').forEach(btn => btn.addEventListener('click', () => startStudyForDeck(btn.dataset.studyDeck, 'normal')));
+  }
+
+  function renderClozeText(text, revealed) {
+    return escapeHtml(text).replace(/\{\{c\d+::(.*?)\}\}/g, (_m, ans) => revealed ? `<span class="cloze-revealed">${ans}</span>` : `<span class="cloze-blank">[ ... ]</span>`);
+  }
+
+  function renderStudy(root) {
+    const card = state.cards.find(c => c.id === studySession.currentId);
+    const deckOptions = `<option value="all">${state.settings.lang === 'fa' ? 'همه دسته‌های فعال' : 'All Active Decks'}</option>` +
+      state.decks.filter(d => !d.archived).map(d => `<option value="${d.id}" ${studySession.deckId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('');
+    const modes = [['normal', t('modeNormal')], ['quiz', t('modeQuiz')], ['write', t('modeWrite')], ['reverse', t('modeReverse')], ['random', t('modeRandom')], ['difficult', t('modeDifficult')], ['cram', t('modeCram')]];
+    const controlsHtml = `<div class="card mb-3 flex items-center justify-between wrap gap-2">
+      <div class="flex items-center gap-2 wrap">
+        <select class="select" id="studyDeckSel" style="width:auto;min-width:190px;">${deckOptions}</select>
+        <select class="select" id="studyModeSel" style="width:auto;min-width:140px;">${modes.map(([v, l]) => `<option value="${v}" ${studySession.mode === v ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('')}</select>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="badge ltr-num">${studySession.queue.length} left</span>
+        <button class="btn btn-sm" id="studyUndoBtn" ${studySession.history.length ? '' : 'disabled'}>${ICONS.undo} ${t('undo')}</button>
+      </div></div>`;
+
+    if (!card) {
+      root.innerHTML = `<div class="study-stage">${controlsHtml}<div class="card empty-state"><h3 style="margin:0 0 8px;">${t('allCaughtUp')}</h3><p style="margin:0 0 16px;">${t('noCardsDue')}</p>
+        <div class="flex items-center justify-center gap-2"><button class="btn btn-primary" id="studyCramBtn">${t('modeCram')}</button><button class="btn" id="studyBackDash">${t('dashboard')}</button></div></div></div>`;
+      bindStudySelectors(root);
+      root.querySelector('#studyCramBtn').addEventListener('click', () => startStudyForDeck(studySession.deckId, 'cram'));
+      root.querySelector('#studyBackDash').addEventListener('click', () => navigate('dashboard'));
+      return;
+    }
+
+    const deck = getDeckById(card.deckId);
+    const algo = getAlgoForCard(card);
+    const isRev = studySession.mode === 'reverse';
+    const frontText = isRev ? (card.back || card.meaning || card.front) : card.front;
+    const backText = isRev ? (card.front || card.word || card.back) : (card.back || card.meaning || '');
+
+    let frontBody = '';
+    if (card.type === 'occlusion' && card.image) {
+      frontBody = `<div style="text-align:center;margin-bottom:8px;font-weight:600;">${escapeHtml(card.front || '')}</div>
+        <div class="occ-stage" style="min-height:180px;"><div class="occ-wrapper"><img src="${card.image}" alt="Occlusion card">
+          ${(card.masks || []).map((m, i) => `<div class="occ-rect ${studySession.revealed ? 'revealed' : ''}" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;">${studySession.revealed ? escapeHtml(m.label || `#${i + 1}`) : `? ${i + 1}`}</div>`).join('')}
+        </div></div>`;
+    } else if (card.type === 'cloze') frontBody = `<div class="flashcard-front">${renderClozeText(card.front, studySession.revealed)}</div>`;
+    else if (card.type === 'vocab') frontBody = `<div style="text-align:center;"><div class="flashcard-front ltr-num" style="font-size:28px;padding-bottom:4px;">${escapeHtml(isRev ? card.meaning : card.word)}</div>${!isRev && card.phonetic ? `<div class="ltr-num" style="color:var(--text-muted);font-family:var(--font-mono);">${escapeHtml(card.phonetic)}</div>` : ''}</div>`;
+    else if (card.type === 'formula') frontBody = `<div class="flashcard-front">${escapeHtml(frontText)}</div>${studySession.revealed && card.formula ? `<div style="text-align:center;"><span class="formula-box">${escapeHtml(card.formula)}</span></div>` : ''}`;
+    else frontBody = `<div class="flashcard-front">${escapeHtml(frontText)}</div>`;
+
+    const quizHtml = (card.type === 'mcq' && Array.isArray(card.options) && card.options.length)
+      ? `<div class="flex-col gap-2 mt-2">${card.options.map((opt, idx) => {
+          const cls = studySession.mcqPicked !== null ? (idx === Number(card.answerIndex) ? 'correct' : idx === studySession.mcqPicked ? 'wrong' : '') : '';
+          return `<button class="mcq-option ${cls}" data-mcq="${idx}"><span class="badge ltr-num">${idx + 1}</span><span>${escapeHtml(opt)}</span></button>`;
+        }).join('')}</div>` : '';
+
+    const writeHtml = (studySession.mode === 'write' && !studySession.revealed)
+      ? `<div class="mt-2"><input class="input" id="writeAnsInput" placeholder="${state.settings.lang === 'fa' ? 'پاسخ خود را بنویسید...' : 'Type your answer...'}" value="${escapeHtml(studySession.writeInput)}"></div>` : '';
+
+    let backBody = '';
+    if (studySession.revealed) {
+      backBody = card.type === 'vocab'
+        ? `<div class="flashcard-back"><div style="font-size:19px;font-weight:700;margin-bottom:8px;">${escapeHtml(isRev ? `${card.word} ${card.phonetic || ''}` : card.meaning)}</div>
+            ${card.example ? `<div class="ltr-num" style="color:var(--info);margin-bottom:4px;">${escapeHtml(card.example)}</div>` : ''}
+            ${card.translation ? `<div style="color:var(--text-muted);font-size:14px;">${escapeHtml(card.translation)}</div>` : ''}
+            ${card.note ? `<div class="mt-3" style="padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;font-size:13px;"><strong>${t('note')}:</strong> ${escapeHtml(card.note)}</div>` : ''}</div>`
+        : `<div class="flashcard-back"><div>${escapeHtml(backText)}</div>
+            ${studySession.mode === 'write' && studySession.writeInput ? `<div class="mt-2" style="font-size:13px;color:var(--text-muted);">${escapeHtml(studySession.writeInput)}</div>` : ''}
+            ${card.note ? `<div class="mt-3" style="padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;font-size:13px;"><strong>${t('note')}:</strong> ${escapeHtml(card.note)}</div>` : ''}</div>`;
+    }
+
+    const srsSummary = algo === 'fsrs' ? `FSRS • S:${card.srs.stability || 0}d • D:${card.srs.difficulty || 5}` : algo === 'sm2' ? `SM-2 • EF:${card.srs.ease || 2.5}` : `Leitner • Box ${card.srs.box || 1}/5`;
+
+    root.innerHTML = `<div class="study-stage">${controlsHtml}
+      <div class="flashcard">
+        <div class="flex items-center justify-between wrap gap-2">
+          <div class="flex items-center gap-2 wrap"><span class="badge badge-accent">${escapeHtml(deck ? deck.name : '')}</span><span class="badge ltr-num">${srsSummary}</span>${(card.tags || []).map(tg => `<span class="badge">#${escapeHtml(tg)}</span>`).join('')}</div>
+          <div class="flex items-center gap-1">
+            ${state.settings.extensions.tts ? `<button class="btn btn-icon btn-sm" id="cardSpeakBtn" title="${t('speak')}">${ICONS.volume}</button>` : ''}
+            <button class="btn btn-icon btn-sm ${card.starred ? 'btn-warning' : ''}" id="cardStarBtn">${ICONS.star}</button>
+            <button class="btn btn-icon btn-sm ${card.flagged ? 'btn-danger' : ''}" id="cardFlagBtn">${ICONS.flag}</button>
+            <button class="btn btn-icon btn-sm" id="cardEditBtn">${ICONS.edit}</button>
+            <button class="btn btn-sm" id="cardSuspendBtn">${t('suspend')}</button>
+          </div>
+        </div>
+        <div>${frontBody}${quizHtml}${writeHtml}${backBody}</div>
+        <div class="flex items-center justify-between" style="font-size:11px;color:var(--text-dim);">
+          <span>Space • 1-4 • E • S</span><span class="ltr-num">${studySession.completedInSession} reviewed</span>
+        </div>
+      </div>
+      <div class="mt-3">${!studySession.revealed
+        ? `<button class="btn btn-primary btn-lg" id="revealBtn" style="width:100%;">${t('reveal')} (Space)</button>`
+        : `<div class="rate-grid">
+            <button class="rate-btn again" data-rate="1"><strong>1 · ${t('again')}</strong><span class="ltr-num">${formatInterval(computeSchedule(card, 1, algo))}</span></button>
+            <button class="rate-btn hard" data-rate="2"><strong>2 · ${t('hard')}</strong><span class="ltr-num">${formatInterval(computeSchedule(card, 2, algo))}</span></button>
+            <button class="rate-btn good" data-rate="3"><strong>3 · ${t('good')}</strong><span class="ltr-num">${formatInterval(computeSchedule(card, 3, algo))}</span></button>
+            <button class="rate-btn easy" data-rate="4"><strong>4 · ${t('easy')}</strong><span class="ltr-num">${formatInterval(computeSchedule(card, 4, algo))}</span></button>
+          </div>`}</div></div>`;
+
+    bindStudySelectors(root);
+    const rv = root.querySelector('#revealBtn'); if (rv) rv.addEventListener('click', () => { studySession.revealed = true; render(); });
+    root.querySelectorAll('[data-rate]').forEach(btn => btn.addEventListener('click', () => rateCurrentCard(Number(btn.dataset.rate))));
+    root.querySelectorAll('[data-mcq]').forEach(btn => btn.addEventListener('click', () => { studySession.mcqPicked = Number(btn.dataset.mcq); studySession.revealed = true; render(); }));
+    const wi = root.querySelector('#writeAnsInput'); if (wi) wi.addEventListener('input', (e) => { studySession.writeInput = e.target.value; });
+    const spk = root.querySelector('#cardSpeakBtn'); if (spk) spk.addEventListener('click', () => speakText(card.type === 'vocab' ? `${card.word}. ${card.example || ''}` : (studySession.revealed ? card.back : card.front), card.type === 'vocab' ? 'en-US' : (state.settings.lang === 'fa' ? 'fa-IR' : 'en-US')));
+    root.querySelector('#cardStarBtn').addEventListener('click', () => { card.starred = !card.starred; saveState(); render(); });
+    root.querySelector('#cardFlagBtn').addEventListener('click', () => { card.flagged = !card.flagged; saveState(); render(); });
+    root.querySelector('#cardEditBtn').addEventListener('click', () => openCardEditorModal(card.deckId, card));
+    root.querySelector('#cardSuspendBtn').addEventListener('click', () => { card.suspended = true; studySession.queue.shift(); studySession.currentId = studySession.queue[0] || null; studySession.revealed = false; saveState(); render(); });
+  }
+
+  function bindStudySelectors(root) {
+    const ds = root.querySelector('#studyDeckSel'); const ms = root.querySelector('#studyModeSel'); const ub = root.querySelector('#studyUndoBtn');
+    if (ds) ds.addEventListener('change', () => startStudyForDeck(ds.value, studySession.mode));
+    if (ms) ms.addEventListener('change', () => startStudyForDeck(studySession.deckId, ms.value));
+    if (ub) ub.addEventListener('click', undoLastReview);
+  }
+
+  function renderDecks(root) {
+    if (deckFilter.selectedDeckId) { const d = getDeckById(deckFilter.selectedDeckId); if (d) { renderDeckDetail(root, d); return; } deckFilter.selectedDeckId = null; }
+    const q = normalizeText(deckFilter.search);
+    let decks = state.decks.filter(d => deckFilter.showArchived ? d.archived : !d.archived);
+    if (deckFilter.folderId !== 'all') decks = decks.filter(d => d.folderId === deckFilter.folderId);
+    if (q) decks = decks.filter(d => normalizeText(d.name + ' ' + (d.description || '')).includes(q));
+    if (deckFilter.sort === 'due') decks.sort((a, b) => getDeckStats(b.id).due - getDeckStats(a.id).due);
+    else if (deckFilter.sort === 'cards') decks.sort((a, b) => getDeckStats(b.id).total - getDeckStats(a.id).total);
+    else decks.sort((a, b) => (b.favorite - a.favorite) || a.name.localeCompare(b.name));
+
+    root.innerHTML = `<div class="card mb-3 flex items-center justify-between wrap gap-2">
+      <div class="flex items-center gap-2 wrap" style="flex:1;">
+        <input class="input" id="deckSearchIn" style="max-width:220px;" placeholder="${t('searchPlaceholder')}" value="${escapeHtml(deckFilter.search)}">
+        <select class="select" id="deckFolderFilter" style="width:auto;"><option value="all">${state.settings.lang === 'fa' ? 'همه پوشه‌ها' : 'All Folders'}</option>${state.folders.map(f => `<option value="${f.id}" ${deckFilter.folderId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('')}</select>
+        <select class="select" id="deckSortSel" style="width:auto;"><option value="name" ${deckFilter.sort === 'name' ? 'selected' : ''}>Name</option><option value="due" ${deckFilter.sort === 'due' ? 'selected' : ''}>Due</option><option value="cards" ${deckFilter.sort === 'cards' ? 'selected' : ''}>Cards</option></select>
+        <label class="flex items-center gap-1" style="font-size:12px;color:var(--text-muted);"><input type="checkbox" id="deckShowArch" ${deckFilter.showArchived ? 'checked' : ''}><span>${state.settings.lang === 'fa' ? 'آرشیو' : 'Archived'}</span></label>
+      </div>
+      <div class="flex items-center gap-2"><button class="btn btn-sm" id="addFolderBtn">${ICONS.folder} ${t('createFolder')}</button><button class="btn btn-primary btn-sm" id="addDeckBtn">${ICONS.plus} ${t('createDeck')}</button></div></div>
+      ${state.folders.length ? `<div class="flex items-center gap-2 wrap mb-3">${state.folders.map(f => `<div class="badge" style="padding:5px 10px;font-size:12px;gap:6px;"><span class="deck-dot" style="background:${escapeHtml(f.color)};"></span><span>${escapeHtml(f.name)}</span>
+        <button class="btn-ghost" style="border:0;padding:0;cursor:pointer;" data-edit-folder="${f.id}">${ICONS.edit}</button>
+        <button class="btn-ghost" style="border:0;padding:0;cursor:pointer;" data-del-folder="${f.id}">${ICONS.trash}</button></div>`).join('')}</div>` : ''}
+      <div class="grid grid-3">${decks.map(d => {
+        const st = getDeckStats(d.id); const pct = st.total ? Math.round((st.mastered / st.total) * 100) : 0;
+        const folder = state.folders.find(f => f.id === d.folderId);
+        return `<div class="deck-card">
+          <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2" style="min-width:0;"><span class="deck-dot" style="background:${escapeHtml(d.color)};"></span><strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(d.name)}</strong></div>
+            <button class="btn btn-icon btn-ghost btn-sm ${d.favorite ? 'btn-warning' : ''}" data-fav-deck="${d.id}">${ICONS.star}</button></div>
+          <div class="card-sub" style="min-height:36px;">${escapeHtml(d.description || '')}</div>
+          <div class="flex items-center gap-2 wrap"><span class="badge">${escapeHtml(folder ? folder.name : '—')}</span><span class="badge badge-accent">${d.algo.toUpperCase()}</span><span class="badge ${st.due ? 'badge-warning' : 'badge-success'} ltr-num">${st.due} due</span><span class="badge ltr-num">${st.total} cards</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${escapeHtml(d.color)};"></div></div>
+          <div class="flex items-center justify-between gap-2 wrap">
+            <button class="btn btn-primary btn-sm" data-open-study="${d.id}">${ICONS.play} ${t('startStudy')}</button>
+            <div class="flex items-center gap-1">
+              <button class="btn btn-sm" data-manage-deck="${d.id}">${state.settings.lang === 'fa' ? 'کارت‌ها' : 'Cards'}</button>
+              <button class="btn btn-icon btn-sm" data-edit-deck="${d.id}">${ICONS.settings}</button>
+              <button class="btn btn-icon btn-sm" data-dup-deck="${d.id}">${ICONS.copy}</button>
+              <button class="btn btn-icon btn-sm" data-del-deck="${d.id}">${ICONS.trash}</button>
+            </div></div></div>`;
+      }).join('')}</div>`;
+
+    root.querySelector('#deckSearchIn').addEventListener('input', (e) => { deckFilter.search = e.target.value; renderDecks(root); });
+    root.querySelector('#deckFolderFilter').addEventListener('change', (e) => { deckFilter.folderId = e.target.value; renderDecks(root); });
+    root.querySelector('#deckSortSel').addEventListener('change', (e) => { deckFilter.sort = e.target.value; renderDecks(root); });
+    root.querySelector('#deckShowArch').addEventListener('change', (e) => { deckFilter.showArchived = e.target.checked; renderDecks(root); });
+    root.querySelector('#addDeckBtn').addEventListener('click', () => openDeckModal(null));
+    root.querySelector('#addFolderBtn').addEventListener('click', () => openFolderModal(null));
+    root.querySelectorAll('[data-edit-folder]').forEach(b => b.addEventListener('click', () => openFolderModal(state.folders.find(f => f.id === b.dataset.editFolder))));
+    root.querySelectorAll('[data-del-folder]').forEach(b => b.addEventListener('click', () => confirmModal('Delete folder?', () => { state.folders = state.folders.filter(f => f.id !== b.dataset.delFolder); state.decks.forEach(d => { if (d.folderId === b.dataset.delFolder) d.folderId = ''; }); saveState(); render(); })));
+    root.querySelectorAll('[data-fav-deck]').forEach(b => b.addEventListener('click', () => { const d = getDeckById(b.dataset.favDeck); if (d) { d.favorite = !d.favorite; saveState(); render(); } }));
+    root.querySelectorAll('[data-open-study]').forEach(b => b.addEventListener('click', () => startStudyForDeck(b.dataset.openStudy, 'normal')));
+    root.querySelectorAll('[data-manage-deck]').forEach(b => b.addEventListener('click', () => { deckFilter.selectedDeckId = b.dataset.manageDeck; render(); }));
+    root.querySelectorAll('[data-edit-deck]').forEach(b => b.addEventListener('click', () => openDeckModal(getDeckById(b.dataset.editDeck))));
+    root.querySelectorAll('[data-dup-deck]').forEach(b => b.addEventListener('click', () => {
+      const src = getDeckById(b.dataset.dupDeck); if (!src) return;
+      const nd = { ...src, id: uid('deck'), name: `${src.name} (Copy)`, createdAt: Date.now() }; state.decks.push(nd);
+      state.cards.filter(c => c.deckId === src.id).forEach(c => state.cards.push({ ...c, id: uid('card'), deckId: nd.id, srs: { ...c.srs } }));
+      saveState(); render(); toast('Deck duplicated', 'success');
+    }));
+    root.querySelectorAll('[data-del-deck]').forEach(b => b.addEventListener('click', () => {
+      const d = getDeckById(b.dataset.delDeck); if (!d) return;
+      confirmModal(`Delete "${d.name}"?`, () => { state.decks = state.decks.filter(x => x.id !== d.id); state.cards = state.cards.filter(c => c.deckId !== d.id); saveState(); render(); });
+    }));
+  }
+
+  function renderDeckDetail(root, deck) {
+    const cards = state.cards.filter(c => c.deckId === deck.id);
+    root.innerHTML = `<div class="card mb-3 flex items-center justify-between wrap gap-2">
+      <div class="flex items-center gap-2"><button class="btn btn-sm" id="backToDecksBtn">← ${t('decks')}</button><span class="deck-dot" style="background:${escapeHtml(deck.color)};"></span><strong>${escapeHtml(deck.name)}</strong><span class="badge ltr-num">${cards.length}</span></div>
+      <div class="flex items-center gap-2"><button class="btn btn-sm" id="deckDetailStudy">${ICONS.play} ${t('startStudy')}</button><button class="btn btn-primary btn-sm" id="deckAddCardBtn">${ICONS.plus} ${t('createCard')}</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Type</th><th>Front</th><th>Back</th><th>SRS</th><th></th></tr></thead><tbody>
+      ${cards.map(c => `<tr><td><span class="badge">${escapeHtml(c.type)}</span></td><td>${escapeHtml((c.word || c.front).slice(0, 72))}</td><td>${escapeHtml((c.meaning || c.back).slice(0, 72))}</td><td class="ltr-num">B${c.srs?.box || 1} • ${formatInterval(c.srs)}</td>
+        <td><div class="flex gap-1"><button class="btn btn-icon btn-sm" data-edit-card="${c.id}">${ICONS.edit}</button><button class="btn btn-icon btn-sm" data-del-card="${c.id}">${ICONS.trash}</button></div></td></tr>`).join('')}
+      </tbody></table></div>`;
+    root.querySelector('#backToDecksBtn').addEventListener('click', () => { deckFilter.selectedDeckId = null; render(); });
+    root.querySelector('#deckDetailStudy').addEventListener('click', () => startStudyForDeck(deck.id, 'normal'));
+    root.querySelector('#deckAddCardBtn').addEventListener('click', () => openCardEditorModal(deck.id, null));
+    root.querySelectorAll('[data-edit-card]').forEach(b => b.addEventListener('click', () => { const c = state.cards.find(x => x.id === b.dataset.editCard); if (c) openCardEditorModal(deck.id, c); }));
+    root.querySelectorAll('[data-del-card]').forEach(b => b.addEventListener('click', () => confirmModal('Delete card?', () => { state.cards = state.cards.filter(x => x.id !== b.dataset.delCard); saveState(); render(); })));
+  }
+
+  function openFolderModal(folder) {
+    openModal({
+      title: folder ? t('edit') : t('createFolder'),
+      bodyHtml: `<div class="field"><label class="field-label">${t('folderName')}</label><input class="input" id="fName" value="${escapeHtml(folder?.name || '')}"></div>
+        <div class="field"><label class="field-label">Color</label><input class="input" type="color" id="fColor" value="${escapeHtml(folder?.color || '#6366f1')}" style="height:40px;padding:3px;"></div>`,
+      footHtml: `<button class="btn" id="fCancel">${t('cancel')}</button><button class="btn btn-primary" id="fSave">${t('save')}</button>`,
+      onMount: (root) => {
+        root.querySelector('#fCancel').addEventListener('click', closeModal);
+        root.querySelector('#fSave').addEventListener('click', () => {
+          const name = root.querySelector('#fName').value.trim(); if (!name) return;
+          if (folder) { folder.name = name; folder.color = root.querySelector('#fColor').value; }
+          else state.folders.push({ id: uid('fld'), name, color: root.querySelector('#fColor').value, collapsed: false });
+          saveState(); closeModal(); render();
+        });
+      }
+    });
+  }
+
+  function openDeckModal(deck) {
+    openModal({
+      title: deck ? `${t('settings')}: ${deck.name}` : t('createDeck'),
+      bodyHtml: `<div class="grid grid-2">
+          <div class="field"><label class="field-label">${t('deckName')}</label><input class="input" id="dName" value="${escapeHtml(deck?.name || '')}"></div>
+          <div class="field"><label class="field-label">Folder</label><select class="select" id="dFolder"><option value="">—</option>${state.folders.map(f => `<option value="${f.id}" ${deck?.folderId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><label class="field-label">${t('description')}</label><input class="input" id="dDesc" value="${escapeHtml(deck?.description || '')}"></div>
+        <div class="grid grid-3">
+          <div class="field"><label class="field-label">${t('algorithm')}</label><select class="select" id="dAlgo"><option value="fsrs" ${(deck?.algo || state.settings.defaultAlgo) === 'fsrs' ? 'selected' : ''}>FSRS</option><option value="sm2" ${deck?.algo === 'sm2' ? 'selected' : ''}>SM-2</option><option value="leitner" ${deck?.algo === 'leitner' ? 'selected' : ''}>Leitner</option></select></div>
+          <div class="field"><label class="field-label">Color</label><input class="input" type="color" id="dColor" value="${escapeHtml(deck?.color || '#6366f1')}" style="height:38px;padding:3px;"></div>
+          <div class="field"><label class="field-label">Reminder</label><input class="input" type="time" id="dRemind" value="${escapeHtml(deck?.reminderTime || '')}"></div>
+        </div>
+        <div class="grid grid-3">
+          <div class="field"><label class="field-label">New/day</label><input class="input" type="number" id="dNew" value="${deck?.newPerDay ?? 15}"></div>
+          <div class="field"><label class="field-label">Review/day</label><input class="input" type="number" id="dRev" value="${deck?.reviewPerDay ?? 60}"></div>
+          <div class="field"><label class="field-label">Retention</label><input class="input" type="number" step="0.01" min="0.7" max="0.97" id="dRet" value="${deck?.desiredRetention ?? 0.9}"></div>
+        </div>
+        ${deck ? `<label class="flex items-center gap-2"><input type="checkbox" id="dArch" ${deck.archived ? 'checked' : ''}><span>Archive</span></label>` : ''}`,
+      footHtml: `<button class="btn" id="dCancel">${t('cancel')}</button><button class="btn btn-primary" id="dSave">${t('save')}</button>`,
+      onMount: (root) => {
+        root.querySelector('#dCancel').addEventListener('click', closeModal);
+        root.querySelector('#dSave').addEventListener('click', () => {
+          const name = root.querySelector('#dName').value.trim(); if (!name) return;
+          const payload = {
+            name, folderId: root.querySelector('#dFolder').value, description: root.querySelector('#dDesc').value.trim(),
+            algo: root.querySelector('#dAlgo').value, color: root.querySelector('#dColor').value, reminderTime: root.querySelector('#dRemind').value,
+            newPerDay: Number(root.querySelector('#dNew').value) || 15, reviewPerDay: Number(root.querySelector('#dRev').value) || 60,
+            desiredRetention: Math.min(0.97, Math.max(0.7, Number(root.querySelector('#dRet').value) || 0.9))
+          };
+          if (deck) { Object.assign(deck, payload); deck.archived = !!root.querySelector('#dArch').checked; }
+          else state.decks.push({ id: uid('deck'), favorite: false, archived: false, createdAt: Date.now(), ...payload });
+          saveState(); closeModal(); render();
+        });
+      }
+    });
+  }
+
+  function openCardEditorModal(deckId, card = null) {
+    openModal({
+      title: card ? t('edit') : t('createCard'), large: true,
+      bodyHtml: `<div class="grid grid-2">
+          <div class="field"><label class="field-label">Deck</label><select class="select" id="cDeck">${state.decks.map(d => `<option value="${d.id}" ${(card?.deckId || deckId) === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}</select></div>
+          <div class="field"><label class="field-label">Type</label><select class="select" id="cType"><option value="basic" ${(card?.type || 'basic') === 'basic' ? 'selected' : ''}>Basic</option><option value="cloze" ${card?.type === 'cloze' ? 'selected' : ''}>Cloze</option><option value="mcq" ${card?.type === 'mcq' ? 'selected' : ''}>MCQ</option><option value="vocab" ${card?.type === 'vocab' ? 'selected' : ''}>Vocabulary</option><option value="formula" ${card?.type === 'formula' ? 'selected' : ''}>Formula</option></select></div>
+        </div>
+        <div class="field"><label class="field-label">Front</label><textarea class="textarea" id="cFront" style="min-height:70px;">${escapeHtml(card?.front || '')}</textarea></div>
+        <div class="field"><label class="field-label">Back</label><textarea class="textarea" id="cBack" style="min-height:70px;">${escapeHtml(card?.back || '')}</textarea></div>
+        <div class="field" id="mcqWrap" style="display:${card?.type === 'mcq' ? 'block' : 'none'};"><label class="field-label">Options (one per line)</label><textarea class="textarea" id="cOptions" style="min-height:70px;">${escapeHtml((card?.options || []).join('\n'))}</textarea><input class="input mt-2" type="number" min="1" id="cAnsIdx" value="${(card?.answerIndex ?? 0) + 1}" style="max-width:120px;"></div>
+        <div class="field" id="vocabWrap" style="display:${card?.type === 'vocab' ? 'block' : 'none'};"><div class="grid grid-2"><input class="input" id="cWord" placeholder="Word" value="${escapeHtml(card?.word || '')}"><input class="input" id="cPhon" placeholder="/phonetic/" value="${escapeHtml(card?.phonetic || '')}"><input class="input" id="cEx" placeholder="Example" value="${escapeHtml(card?.example || '')}"><input class="input" id="cTr" placeholder="Translation" value="${escapeHtml(card?.translation || '')}"></div></div>
+        <div class="field" id="formulaWrap" style="display:${card?.type === 'formula' ? 'block' : 'none'};"><input class="input ltr-num" id="cFormula" value="${escapeHtml(card?.formula || '')}" placeholder="σ = F / A₀"></div>
+        <div class="grid grid-2"><div class="field"><label class="field-label">${t('note')}</label><input class="input" id="cNote" value="${escapeHtml(card?.note || '')}"></div><div class="field"><label class="field-label">Tags</label><input class="input" id="cTags" value="${escapeHtml((card?.tags || []).join(', '))}"></div></div>`,
+      footHtml: `<button class="btn" id="cCancel">${t('cancel')}</button><button class="btn btn-primary" id="cSave">${t('save')}</button>`,
+      onMount: (root) => {
+        const tp = root.querySelector('#cType');
+        tp.addEventListener('change', () => {
+          root.querySelector('#mcqWrap').style.display = tp.value === 'mcq' ? 'block' : 'none';
+          root.querySelector('#vocabWrap').style.display = tp.value === 'vocab' ? 'block' : 'none';
+          root.querySelector('#formulaWrap').style.display = tp.value === 'formula' ? 'block' : 'none';
+        });
+        root.querySelector('#cCancel').addEventListener('click', closeModal);
+        root.querySelector('#cSave').addEventListener('click', () => {
+          const type = tp.value; const front = root.querySelector('#cFront').value.trim(); const back = root.querySelector('#cBack').value.trim();
+          if (!front && type !== 'vocab') return;
+          const payload = { deckId: root.querySelector('#cDeck').value, type, front: front || root.querySelector('#cWord').value.trim(), back, note: root.querySelector('#cNote').value.trim(), tags: root.querySelector('#cTags').value.split(',').map(x => x.trim()).filter(Boolean) };
+          if (type === 'mcq') { payload.options = root.querySelector('#cOptions').value.split('\n').map(x => x.trim()).filter(Boolean); payload.answerIndex = Math.max(0, (Number(root.querySelector('#cAnsIdx').value) || 1) - 1); }
+          else if (type === 'vocab') { payload.word = root.querySelector('#cWord').value.trim() || payload.front; payload.phonetic = root.querySelector('#cPhon').value.trim(); payload.meaning = back; payload.example = root.querySelector('#cEx').value.trim(); payload.translation = root.querySelector('#cTr').value.trim(); }
+          else if (type === 'formula') payload.formula = root.querySelector('#cFormula').value.trim();
+          if (card) Object.assign(card, payload);
+          else state.cards.push({ id: uid('card'), starred: false, flagged: false, suspended: false, srs: { due: Date.now() - 1000, interval: 0, ease: 2.5, reps: 0, lapses: 0, stability: 0, difficulty: 5, box: 1, lastReview: 0 }, ...payload });
+          saveState(); closeModal(); render(); toast('Card saved', 'success');
+        });
+      }
+    });
+  }
+
+  function parseMarkdownToTree(md) {
+    const lines = String(md || '').split('\n').map(l => l.trim()).filter(Boolean);
+    const root = { id: 'n-0', text: 'MEMORA', depth: 0, children: [] };
+    const stack = [root];
+    lines.forEach((line, idx) => {
+      const m = line.match(/^(#{1,4})\s+(.+)$/); if (!m) return;
+      const depth = m[1].length; const node = { id: `n-${idx + 1}`, text: m[2].trim(), depth, children: [] };
+      if (depth === 1 && stack.length === 1 && root.text === 'MEMORA' && root.children.length === 0) { root.text = node.text; return; }
+      while (stack.length > 1 && stack[stack.length - 1].depth >= depth) stack.pop();
+      stack[stack.length - 1].children.push(node); stack.push(node);
+    });
+    return root;
+  }
+
+  function layoutMindMap(root) {
+    let yCursor = 0; const nodes = [], edges = [];
+    function walk(node, x) {
+      const kids = mmState.collapsed[node.id] ? [] : node.children;
+      if (!kids.length) { const y = yCursor * 56 + 40; yCursor++; nodes.push({ ...node, x, y, hasChildren: node.children.length > 0 }); return y; }
+      const ys = kids.map(ch => walk(ch, x + 210)); const y = (ys[0] + ys[ys.length - 1]) / 2;
+      nodes.push({ ...node, x, y, hasChildren: node.children.length > 0 });
+      kids.forEach((_, i) => edges.push({ x1: x + 160, y1: y, x2: x + 210, y2: ys[i] }));
+      return y;
+    }
+    walk(root, 30);
+    return { nodes, edges, width: Math.max(760, Math.max(...nodes.map(n => n.x)) + 220), height: Math.max(360, yCursor * 56 + 40) };
+  }
+
+  function renderMindMaps(root) {
+    let activeMap = state.mindmaps.find(m => m.id === mmState.activeId) || state.mindmaps[0];
+    if (!activeMap) { activeMap = { id: uid('mm'), title: 'New Map', markdown: '# موضوع اصلی\n## زیرشاخه ۱\n### نکته ۱', updatedAt: Date.now() }; state.mindmaps.push(activeMap); mmState.activeId = activeMap.id; }
+    const layout = layoutMindMap(parseMarkdownToTree(activeMap.markdown));
+    const sq = normalizeText(mmState.search);
+    const svgInner = `<g transform="translate(${mmState.panX}, ${mmState.panY}) scale(${mmState.zoom})">
+      ${layout.edges.map(e => { const cx = (e.x1 + e.x2) / 2; return `<path d="M ${e.x1} ${e.y1} C ${cx} ${e.y1}, ${cx} ${e.y2}, ${e.x2} ${e.y2}" fill="none" stroke="var(--border-strong)" stroke-width="2"/>`; }).join('')}
+      ${layout.nodes.map(n => {
+        const match = sq && normalizeText(n.text).includes(sq); const isRoot = n.depth === 0;
+        return `<g data-mm-node="${n.id}" style="cursor:pointer;"><rect x="${n.x}" y="${n.y - 18}" width="160" height="36" rx="8" fill="${match ? 'var(--warning-soft)' : isRoot ? 'var(--accent)' : 'var(--surface)'}" stroke="${match ? 'var(--warning)' : isRoot ? 'var(--accent)' : 'var(--border-strong)'}" stroke-width="1.5"/>
+          <text x="${n.x + 80}" y="${n.y + 4}" text-anchor="middle" fill="${isRoot ? '#fff' : 'var(--text)'}" font-size="12" font-weight="${isRoot ? '700' : '500'}">${escapeHtml(n.text.slice(0, 22))}</text>
+          ${n.hasChildren ? `<circle cx="${n.x + 160}" cy="${n.y}" r="8" fill="var(--surface-2)" stroke="var(--border-strong)"/><text x="${n.x + 160}" y="${n.y + 4}" text-anchor="middle" fill="var(--text)" font-size="11">${mmState.collapsed[n.id] ? '+' : '−'}</text>` : ''}</g>`;
+      }).join('')}</g>`;
+
+    root.innerHTML = `<div class="card mb-3 flex items-center justify-between wrap gap-2">
+      <div class="flex items-center gap-2 wrap">
+        <select class="select" id="mmSelect" style="width:auto;min-width:170px;">${state.mindmaps.map(m => `<option value="${m.id}" ${m.id === activeMap.id ? 'selected' : ''}>${escapeHtml(m.title)}</option>`).join('')}</select>
+        <input class="input" id="mmSearch" style="width:160px;" placeholder="${t('searchPlaceholder')}" value="${escapeHtml(mmState.search)}">
+        <button class="btn btn-sm" id="mmNewBtn">${ICONS.plus} New</button>
+      </div>
+      <div class="flex items-center gap-2 wrap">
+        <button class="btn btn-sm" id="mmZoomOut">−</button><span class="badge ltr-num">${Math.round(mmState.zoom * 100)}%</span><button class="btn btn-sm" id="mmZoomIn">+</button>
+        <button class="btn btn-sm" id="mmResetView">${ICONS.reset}</button>
+        <button class="btn btn-sm" id="mmExportSvg">${t('exportSvg')}</button><button class="btn btn-sm" id="mmExportMd">${t('exportMd')}</button>
+      </div></div>
+      <div class="grid grid-3">
+        <div class="card"><div class="field"><label class="field-label">Title</label><input class="input" id="mmTitle" value="${escapeHtml(activeMap.title)}"></div>
+          <div class="field"><label class="field-label">Markdown (# / ## / ###)</label><textarea class="textarea" id="mmMdInput" style="min-height:360px;font-family:var(--font-mono);font-size:12px;">${escapeHtml(activeMap.markdown)}</textarea></div></div>
+        <div class="card span-2" style="padding:10px;"><div class="mindmap-viewport" id="mmViewport" dir="ltr"><svg id="mmSvg" viewBox="0 0 ${layout.width} ${layout.height}">${svgInner}</svg></div></div>
+      </div>`;
+
+    root.querySelector('#mmSelect').addEventListener('change', (e) => { mmState.activeId = e.target.value; mmState.collapsed = {}; renderMindMaps(root); });
+    root.querySelector('#mmNewBtn').addEventListener('click', () => { const nm = { id: uid('mm'), title: 'New Map', markdown: '# ایده اصلی\n## شاخه اول\n### جزئیات', updatedAt: Date.now() }; state.mindmaps.push(nm); mmState.activeId = nm.id; saveState(); renderMindMaps(root); });
+    root.querySelector('#mmTitle').addEventListener('input', (e) => { activeMap.title = e.target.value; saveState(); });
+    root.querySelector('#mmMdInput').addEventListener('input', (e) => { activeMap.markdown = e.target.value; saveState(); renderMindMaps(root); });
+    root.querySelector('#mmSearch').addEventListener('input', (e) => { mmState.search = e.target.value; renderMindMaps(root); });
+    root.querySelector('#mmZoomIn').addEventListener('click', () => { mmState.zoom = Math.min(2.2, mmState.zoom + 0.15); renderMindMaps(root); });
+    root.querySelector('#mmZoomOut').addEventListener('click', () => { mmState.zoom = Math.max(0.45, mmState.zoom - 0.15); renderMindMaps(root); });
+    root.querySelector('#mmResetView').addEventListener('click', () => { mmState.zoom = 1; mmState.panX = 0; mmState.panY = 0; renderMindMaps(root); });
+    root.querySelector('#mmExportSvg').addEventListener('click', () => downloadFile(`${activeMap.title || 'mindmap'}.svg`, root.querySelector('#mmSvg').outerHTML, 'image/svg+xml'));
+    root.querySelector('#mmExportMd').addEventListener('click', () => downloadFile(`${activeMap.title || 'mindmap'}.md`, activeMap.markdown, 'text/markdown'));
+    root.querySelectorAll('[data-mm-node]').forEach(g => g.addEventListener('click', (e) => { e.stopPropagation(); mmState.collapsed[g.dataset.mmNode] = !mmState.collapsed[g.dataset.mmNode]; renderMindMaps(root); }));
+    const vp = root.querySelector('#mmViewport');
+    vp.addEventListener('mousedown', (e) => { mmState.dragging = true; mmState.startX = e.clientX - mmState.panX; mmState.startY = e.clientY - mmState.panY; });
+    window.addEventListener('mousemove', onMmMove); window.addEventListener('mouseup', () => { mmState.dragging = false; });
+    vp.addEventListener('wheel', (e) => { e.preventDefault(); mmState.zoom = Math.min(2.2, Math.max(0.45, mmState.zoom + (e.deltaY < 0 ? 0.1 : -0.1))); renderMindMaps(root); }, { passive: false });
+  }
+  function onMmMove(e) {
+    if (!mmState.dragging || activeView !== 'mindmaps') return;
+    mmState.panX = e.clientX - mmState.startX; mmState.panY = e.clientY - mmState.startY;
+    const g = document.querySelector('#mmSvg > g'); if (g) g.setAttribute('transform', `translate(${mmState.panX}, ${mmState.panY}) scale(${mmState.zoom})`);
+  }
+
+  function renderOcclusion(root) {
+    if (!occState.deckId && state.decks[0]) occState.deckId = state.decks[0].id;
+    const selMask = occState.masks.find(m => m.id === occState.selectedId);
+    root.innerHTML = `<div class="grid grid-3">
+      <div class="card span-2">
+        <div class="card-title"><span>${t('occlusion')}</span>
+          <div class="flex items-center gap-2 wrap">
+            <label class="btn btn-sm" style="cursor:pointer;">${state.settings.lang === 'fa' ? 'انتخاب تصویر' : 'Upload Image'}<input type="file" id="occFile" accept="image/*" class="hidden"></label>
+            <button class="btn btn-sm" id="occPreviewBtn" ${occState.imgData ? '' : 'disabled'}>${occState.previewMode ? 'Edit' : 'Preview'}</button>
+            <button class="btn btn-sm" id="occClearBtn" ${occState.masks.length ? '' : 'disabled'}>Clear</button>
+          </div></div>
+        <div class="occ-stage" id="occStage">${!occState.imgData ? `<div class="empty-state">${state.settings.lang === 'fa' ? 'یک تصویر آپلود کنید و مستطیل‌های پوشش را رسم نمایید.' : 'Upload an image and drag to draw occlusion rectangles.'}</div>` : `
+          <div class="occ-wrapper" id="occWrap"><img src="${occState.imgData}" alt="Occlusion source">
+            ${occState.masks.map((m, i) => `<div class="occ-rect ${m.id === occState.selectedId ? 'selected' : ''} ${occState.previewMode ? 'revealed' : ''}" data-mask="${m.id}" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%;">${occState.previewMode ? escapeHtml(m.label || `#${i + 1}`) : i + 1}</div>`).join('')}
+          </div>`}</div>
+      </div>
+      <div class="card"><div class="card-title">${t('occlusion')}</div>
+        <div class="field"><label class="field-label">Target Deck</label><select class="select" id="occDeckSel">${state.decks.map(d => `<option value="${d.id}" ${occState.deckId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}</select></div>
+        <div class="field"><label class="field-label">Prompt</label><input class="input" id="occPrompt" placeholder="${state.settings.lang === 'fa' ? 'نام بخش‌های پوشیده‌شده' : 'Identify the hidden areas'}"></div>
+        ${selMask ? `<div class="card" style="background:var(--surface-2);margin-bottom:12px;"><div class="field"><label class="field-label">Answer</label><input class="input" id="occMaskLabel" value="${escapeHtml(selMask.label || '')}"></div><button class="btn btn-danger btn-sm" id="occDelMaskBtn">${ICONS.trash} ${t('delete')}</button></div>` : `<div class="card-sub mb-3">${state.settings.lang === 'fa' ? 'روی هر ماسک کلیک کنید تا پاسخ آن را وارد نمایید.' : 'Click a mask to edit its answer.'}</div>`}
+        <button class="btn btn-primary" style="width:100%;" id="occSaveCardBtn" ${occState.imgData && occState.masks.length ? '' : 'disabled'}>${t('createCard')} (${occState.masks.length})</button>
+      </div></div>`;
+
+    root.querySelector('#occDeckSel').addEventListener('change', (e) => { occState.deckId = e.target.value; });
+    root.querySelector('#occFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => {
+        const img = new Image(); img.onload = () => {
+          const sc = Math.min(1, 900 / img.width); const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          occState.imgData = cv.toDataURL('image/jpeg', 0.8); occState.masks = []; occState.selectedId = null; renderOcclusion(root);
+        }; img.src = r.result;
+      }; r.readAsDataURL(f);
+    });
+    root.querySelector('#occPreviewBtn').addEventListener('click', () => { occState.previewMode = !occState.previewMode; renderOcclusion(root); });
+    root.querySelector('#occClearBtn').addEventListener('click', () => { occState.masks = []; occState.selectedId = null; renderOcclusion(root); });
+    const ml = root.querySelector('#occMaskLabel'); if (ml && selMask) ml.addEventListener('input', (e) => { selMask.label = e.target.value; });
+    const dm = root.querySelector('#occDelMaskBtn'); if (dm && selMask) dm.addEventListener('click', () => { occState.masks = occState.masks.filter(m => m.id !== selMask.id); occState.selectedId = null; renderOcclusion(root); });
+    root.querySelector('#occSaveCardBtn').addEventListener('click', () => {
+      state.cards.push({ id: uid('card'), deckId: occState.deckId, type: 'occlusion', front: root.querySelector('#occPrompt').value.trim() || 'Image Occlusion', back: occState.masks.map((m, i) => `${i + 1}: ${m.label || '—'}`).join('\n'), image: occState.imgData, masks: occState.masks.map(m => ({ ...m })), note: '', tags: ['occlusion'], starred: false, flagged: false, suspended: false, srs: { due: Date.now() - 1000, interval: 0, ease: 2.5, reps: 0, lapses: 0, stability: 0, difficulty: 5, box: 1, lastReview: 0 } });
+      saveState(); toast('Occlusion card created', 'success');
+    });
+    root.querySelectorAll('[data-mask]').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); occState.selectedId = el.dataset.mask; renderOcclusion(root); }));
+    const wrap = root.querySelector('#occWrap');
+    if (wrap && !occState.previewMode) {
+      wrap.addEventListener('mousedown', (e) => {
+        if (e.target.dataset?.mask) return; const rect = wrap.getBoundingClientRect();
+        occState.drawing = true; occState.startX = ((e.clientX - rect.left) / rect.width) * 100; occState.startY = ((e.clientY - rect.top) / rect.height) * 100;
+        occState.tempRect = { x: occState.startX, y: occState.startY, w: 0, h: 0 };
+      });
+      wrap.addEventListener('mousemove', (e) => {
+        if (!occState.drawing) return; const rect = wrap.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * 100; const cy = ((e.clientY - rect.top) / rect.height) * 100;
+        occState.tempRect = { x: Math.max(0, Math.min(occState.startX, cx)), y: Math.max(0, Math.min(occState.startY, cy)), w: Math.abs(cx - occState.startX), h: Math.abs(cy - occState.startY) };
+      });
+      wrap.addEventListener('mouseup', () => {
+        if (!occState.drawing) return; occState.drawing = false;
+        if (occState.tempRect && occState.tempRect.w > 2 && occState.tempRect.h > 2) { const nm = { id: uid('m'), ...occState.tempRect, label: '' }; occState.masks.push(nm); occState.selectedId = nm.id; }
+        occState.tempRect = null; renderOcclusion(root);
+      });
+    }
+  }
+
+  function renderCalendar(root) {
+    const mode = state.settings.calendarMode || 'jalali';
+    const ref = new Date(); ref.setDate(1); ref.setMonth(ref.getMonth() + calState.offsetMonth);
+    const year = ref.getFullYear(), month = ref.getMonth(), daysInMonth = new Date(year, month + 1, 0).getDate(), firstDow = ref.getDay();
+    const jMid = gregorianToJalali(year, month + 1, 15);
+    const heading = mode === 'jalali' ? `${JALALI_MONTHS[jMid[1] - 1]} ${jMid[0]} (${GREG_MONTHS[month]} ${year})` : `${GREG_MONTHS[month]} ${year}`;
+    const dueByDate = {};
+    state.cards.filter(c => !c.suspended).forEach(c => { const ds = todayStr(new Date(c.srs?.due || Date.now())); dueByDate[ds] = (dueByDate[ds] || 0) + 1; });
+    const selectedCards = state.cards.filter(c => !c.suspended && todayStr(new Date(c.srs?.due || Date.now())) === calState.selectedDate);
+    const dows = state.settings.lang === 'fa' ? ['ی','د','س','چ','پ','ج','ش'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    let cells = '';
+    for (let i = 0; i < firstDow; i++) cells += `<div class="cal-day empty"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = todayStr(new Date(year, month, d)), cnt = dueByDate[key] || 0, j = gregorianToJalali(year, month + 1, d);
+      cells += `<div class="cal-day ${key === todayStr() ? 'today' : ''} ${key === calState.selectedDate ? 'selected' : ''}" data-cal-day="${key}">
+        <div class="flex items-center justify-between"><strong class="ltr-num">${mode === 'jalali' ? j[2] : d}</strong><span style="font-size:10px;color:var(--text-dim);" class="ltr-num">${mode === 'jalali' ? d : j[2]}</span></div>
+        ${cnt ? `<div class="cal-count ltr-num">${cnt}</div>` : '<div></div>'}</div>`;
+    }
+    root.innerHTML = `<div class="card mb-3 flex items-center justify-between wrap gap-2">
+      <div class="flex items-center gap-2"><button class="btn btn-sm" id="calPrev">‹</button><strong style="min-width:190px;text-align:center;">${escapeHtml(heading)}</strong><button class="btn btn-sm" id="calNext">›</button></div>
+      <div class="flex items-center gap-2"><button class="btn btn-sm ${mode === 'jalali' ? 'btn-primary' : ''}" id="calModeJ">شمسی</button><button class="btn btn-sm ${mode === 'gregorian' ? 'btn-primary' : ''}" id="calModeG">Gregorian</button></div></div>
+      <div class="grid grid-3"><div class="card span-2"><div class="cal-grid mb-2">${dows.map(x => `<div class="cal-head">${x}</div>`).join('')}</div><div class="cal-grid">${cells}</div></div>
+      <div class="card"><div class="card-title"><span>${calState.selectedDate}</span><span class="badge ltr-num">${selectedCards.length}</span></div>
+        ${selectedCards.length ? `<div class="flex-col gap-2">${selectedCards.slice(0, 12).map(c => `<div style="padding:8px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;font-size:13px;"><div style="font-weight:600;">${escapeHtml((c.word || c.front).slice(0, 48))}</div><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(getDeckById(c.deckId)?.name || '')}</div></div>`).join('')}</div>` : `<div class="empty-state">No cards due.</div>`}
+      </div></div>`;
+    root.querySelector('#calPrev').addEventListener('click', () => { calState.offsetMonth--; renderCalendar(root); });
+    root.querySelector('#calNext').addEventListener('click', () => { calState.offsetMonth++; renderCalendar(root); });
+    root.querySelector('#calModeJ').addEventListener('click', () => { state.settings.calendarMode = 'jalali'; saveState(); renderCalendar(root); });
+    root.querySelector('#calModeG').addEventListener('click', () => { state.settings.calendarMode = 'gregorian'; saveState(); renderCalendar(root); });
+    root.querySelectorAll('[data-cal-day]').forEach(el => el.addEventListener('click', () => { calState.selectedDate = el.dataset.calDay; renderCalendar(root); }));
+  }
+
+  function renderStats(root) {
+    const m = getGlobalMetrics();
+    const totalFocusMin = state.focusLogs.reduce((a, b) => a + (b.minutes || 0), 0);
+    const forecast = [];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i); const k = todayStr(d);
+      forecast.push({ label: i + 1, count: state.cards.filter(c => !c.suspended && todayStr(new Date(c.srs?.due || Date.now())) === k).length });
+    }
+    const maxF = Math.max(4, ...forecast.map(x => x.count));
+    const countsByDay = {}; state.reviewLogs.forEach(l => { countsByDay[l.date] = (countsByDay[l.date] || 0) + 1; });
+    const cols = []; const start = new Date(); start.setDate(start.getDate() - 83);
+    for (let w = 0; w < 12; w++) {
+      const cells = [];
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(start); dt.setDate(start.getDate() + w * 7 + d); const k = todayStr(dt), c = countsByDay[k] || 0;
+        const op = c === 0 ? 0 : c < 3 ? 0.35 : c < 8 ? 0.65 : 1;
+        cells.push(`<div class="heatmap-cell" title="${k}: ${c}" style="${c ? `background:${hexToRgba(state.settings.accent, op)};border-color:var(--accent);` : ''}"></div>`);
+      }
+      cols.push(`<div class="heatmap-col">${cells.join('')}</div>`);
+    }
+    root.innerHTML = `<div class="grid grid-4 mb-3">
+        <div class="kpi"><div class="kpi-label">${t('retention')}</div><div class="kpi-val ltr-num">${state.reviewLogs.length ? m.retention + '%' : '—'}</div></div>
+        <div class="kpi"><div class="kpi-label">Total Reviews</div><div class="kpi-val ltr-num">${state.reviewLogs.length}</div></div>
+        <div class="kpi"><div class="kpi-label">${t('streak')}</div><div class="kpi-val ltr-num">${m.streak} ${t('days')}</div></div>
+        <div class="kpi"><div class="kpi-label">Focus Time</div><div class="kpi-val ltr-num">${totalFocusMin}m</div></div>
+      </div>
+      <div class="grid grid-2 mb-3">
+        <div class="card"><div class="card-title">30-Day Review Forecast</div>
+          <svg width="100%" height="170" viewBox="0 0 480 170">${forecast.map((f, i) => { const h = Math.round((f.count / maxF) * 120); return `<rect x="${12 + i * 15.2}" y="${138 - h}" width="11" height="${Math.max(2, h)}" rx="2" fill="${f.count ? 'var(--accent)' : 'var(--surface-3)'}"><title>+${f.label}d: ${f.count}</title></rect>`; }).join('')}<text x="12" y="158" fill="var(--text-dim)" font-size="11">Today</text><text x="460" y="158" text-anchor="end" fill="var(--text-dim)" font-size="11">+30d</text></svg></div>
+        <div class="card"><div class="card-title">12-Week Activity Heatmap</div><div class="heatmap-grid mt-2">${cols.join('')}</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card"><div class="card-title">Deck Progress</div><div class="flex-col gap-3">${state.decks.map(d => { const st = getDeckStats(d.id); const pct = st.total ? Math.round((st.mastered / st.total) * 100) : 0; return `<div><div class="flex justify-between mb-2" style="font-size:13px;"><span>${escapeHtml(d.name)}</span><span class="ltr-num">${pct}% (${st.mastered}/${st.total})</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${escapeHtml(d.color)};"></div></div></div>`; }).join('')}</div></div>
+        <div class="card"><div class="card-title">Leitner Distribution</div>${renderLeitnerBoxesHtml()}</div>
+      </div>`;
+  }
+
+  function renderPomodoro(root) {
+    const total = (pomoState.mode === 'work' ? pomoState.workMin : pomoState.mode === 'short' ? pomoState.shortMin : pomoState.longMin) * 60;
+    const mm = String(Math.floor(pomoState.secondsLeft / 60)).padStart(2, '0'), ss = String(pomoState.secondsLeft % 60).padStart(2, '0');
+    const r = 82, circ = 2 * Math.PI * r, offset = circ * (1 - (total ? (total - pomoState.secondsLeft) / total : 0));
+    root.innerHTML = `<div class="grid grid-2" style="max-width:860px;margin:0 auto;">
+      <div class="card flex-col items-center gap-3" style="text-align:center;">
+        <div class="flex gap-2"><button class="btn btn-sm ${pomoState.mode === 'work' ? 'btn-primary' : ''}" data-pm-mode="work">Focus</button><button class="btn btn-sm ${pomoState.mode === 'short' ? 'btn-primary' : ''}" data-pm-mode="short">Short</button><button class="btn btn-sm ${pomoState.mode === 'long' ? 'btn-primary' : ''}" data-pm-mode="long">Long</button></div>
+        <svg width="210" height="210" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="10"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 100 100)"/><text x="100" y="108" text-anchor="middle" fill="var(--text)" font-size="38" font-weight="700" font-family="var(--font-mono)">${mm}:${ss}</text></svg>
+        <div class="flex gap-2"><button class="btn btn-primary" id="pmToggleBtn">${pomoState.running ? `${ICONS.pause} Pause` : `${ICONS.play} Start`}</button><button class="btn" id="pmResetBtn">${ICONS.reset} Reset</button></div>
+      </div>
+      <div class="card"><div class="card-title">Focus Settings & Log</div>
+        <div class="field"><label class="field-label">Linked Deck</label><select class="select" id="pmDeckSel">${state.decks.map(d => `<option value="${d.id}" ${pomoState.deckId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}</select></div>
+        <div class="grid grid-3"><div class="field"><label class="field-label">Focus</label><input class="input" type="number" min="1" id="pmWork" value="${pomoState.workMin}"></div><div class="field"><label class="field-label">Short</label><input class="input" type="number" min="1" id="pmShort" value="${pomoState.shortMin}"></div><div class="field"><label class="field-label">Long</label><input class="input" type="number" min="1" id="pmLong" value="${pomoState.longMin}"></div></div>
+        <div class="flex-col gap-2">${state.focusLogs.slice(-6).reverse().map(l => `<div style="display:flex;justify-content:space-between;padding:6px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;font-size:12px;"><span>${escapeHtml(getDeckById(l.deckId)?.name || '—')}</span><span class="ltr-num">${l.date} • ${l.minutes}m</span></div>`).join('')}</div>
+      </div></div>`;
+    root.querySelectorAll('[data-pm-mode]').forEach(b => b.addEventListener('click', () => { clearInterval(pomoState.timerId); pomoState.running = false; pomoState.mode = b.dataset.pmMode; pomoState.secondsLeft = (pomoState.mode === 'work' ? pomoState.workMin : pomoState.mode === 'short' ? pomoState.shortMin : pomoState.longMin) * 60; renderPomodoro(root); }));
+    root.querySelector('#pmDeckSel').addEventListener('change', (e) => { pomoState.deckId = e.target.value; });
+    root.querySelector('#pmWork').addEventListener('change', (e) => { pomoState.workMin = Math.max(1, Number(e.target.value) || 25); if (!pomoState.running && pomoState.mode === 'work') { pomoState.secondsLeft = pomoState.workMin * 60; renderPomodoro(root); } });
+    root.querySelector('#pmShort').addEventListener('change', (e) => { pomoState.shortMin = Math.max(1, Number(e.target.value) || 5); });
+    root.querySelector('#pmLong').addEventListener('change', (e) => { pomoState.longMin = Math.max(1, Number(e.target.value) || 15); });
+    root.querySelector('#pmResetBtn').addEventListener('click', () => { clearInterval(pomoState.timerId); pomoState.running = false; pomoState.secondsLeft = (pomoState.mode === 'work' ? pomoState.workMin : pomoState.mode === 'short' ? pomoState.shortMin : pomoState.longMin) * 60; renderPomodoro(root); });
+    root.querySelector('#pmToggleBtn').addEventListener('click', () => {
+      if (pomoState.running) { clearInterval(pomoState.timerId); pomoState.running = false; }
+      else {
+        pomoState.running = true; clearInterval(pomoState.timerId);
+        pomoState.timerId = setInterval(() => {
+          pomoState.secondsLeft--;
+          if (pomoState.secondsLeft <= 0) {
+            clearInterval(pomoState.timerId); pomoState.running = false;
+            if (pomoState.mode === 'work') { state.focusLogs.push({ date: todayStr(), deckId: pomoState.deckId, minutes: pomoState.workMin }); saveState(); }
+            sendNativeNotification('MEMORA Pomodoro', pomoState.mode === 'work' ? 'Focus session complete!' : 'Break finished!');
+            pomoState.secondsLeft = (pomoState.mode === 'work' ? pomoState.workMin : pomoState.mode === 'short' ? pomoState.shortMin : pomoState.longMin) * 60;
+          }
+          if (activeView === 'pomodoro') renderPomodoro(document.getElementById('viewRoot'));
+        }, 1000);
+      }
+      renderPomodoro(root);
+    });
+  }
+
+  function smartParseImportText(raw) {
+    const txt = String(raw || '').trim(); if (!txt) return [];
+    if (txt.startsWith('[') || txt.startsWith('{')) {
+      try { const p = JSON.parse(txt); const arr = Array.isArray(p) ? p : (p.cards || []); return arr.map(x => ({ front: String(x.front || x.question || x.q || ''), back: String(x.back || x.answer || x.a || '') })).filter(x => x.front); } catch (_e) {}
+    }
+    const items = [];
+    const qaRegex = /(?:^|\n)\s*(?:Front|Question|Q|سوال)\s*[:\-]\s*(.+?)\s*\n\s*(?:Back|Answer|A|پاسخ)\s*[:\-]\s*([\s\S]*?)(?=(?:\n\s*(?:Front|Question|Q|سوال)\s*[:\-])|$)/gi;
+    let m; while ((m = qaRegex.exec(txt)) !== null) items.push({ front: m[1].trim(), back: m[2].trim() });
+    if (items.length) return items;
+    const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.some(l => l.includes('|'))) {
+      lines.forEach(l => { if (/^\|?[\s\-:|]+\|?$/.test(l)) return; const cols = l.split('|').map(x => x.trim()).filter(Boolean); if (cols.length >= 2 && normalizeText(cols[0]) !== 'front') items.push({ front: cols[0], back: cols[1] }); });
+      if (items.length) return items;
+    }
+    lines.forEach(l => { const sep = l.includes('\t') ? '\t' : ','; const p = l.split(sep); if (p.length >= 2) { const f = p[0].replace(/^"|"$/g, '').trim(), b = p.slice(1).join(sep).replace(/^"|"$/g, '').trim(); if (f && normalizeText(f) !== 'front') items.push({ front: f, back: b }); } });
+    return items;
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderImport(root) {
+    if (!impState.targetDeckId && state.decks[0]) impState.targetDeckId = state.decks[0].id;
+    const existingFronts = new Set(state.cards.filter(c => c.deckId === impState.targetDeckId).map(c => normalizeText(c.front)));
+    root.innerHTML = `<div class="grid grid-2 mb-3">
+      <div class="card"><div class="card-title">Smart Import</div>
+        <div class="field"><label class="field-label">Target Deck</label><select class="select" id="impDeckSel">${state.decks.map(d => `<option value="${d.id}" ${impState.targetDeckId === d.id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}</select></div>
+        <div class="field"><textarea class="textarea" id="impRaw" style="min-height:170px;" placeholder="Q: Question&#10;A: Answer">${escapeHtml(impState.rawText)}</textarea></div>
+        <div class="flex justify-between items-center"><label class="flex items-center gap-2" style="font-size:12px;"><input type="checkbox" id="impSkipDup" ${impState.skipDuplicates ? 'checked' : ''}><span>Skip duplicates</span></label><button class="btn btn-primary btn-sm" id="impParseBtn">Parse & Preview</button></div>
+      </div>
+      <div class="card"><div class="card-title">Export & Backup</div>
+        <div class="grid grid-2 gap-2"><button class="btn" id="expJsonBtn">JSON Backup</button><button class="btn" id="expCsvBtn">CSV Deck</button><button class="btn" id="expTsvBtn">TSV Deck</button><button class="btn" id="expMdBtn">Markdown</button></div>
+        <div class="mt-4"><label class="btn btn-sm" style="cursor:pointer;">Restore JSON Backup<input type="file" id="impBackupFile" accept=".json" class="hidden"></label></div>
+      </div></div>
+      ${impState.parsed.length ? `<div class="card"><div class="card-title"><span>Preview (${impState.parsed.length})</span><button class="btn btn-primary btn-sm" id="impCommitBtn">Import to Deck</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Front</th><th>Back</th><th>Status</th><th></th></tr></thead><tbody>
+        ${impState.parsed.map((it, idx) => `<tr><td><input class="input" data-imp-f="${idx}" value="${escapeHtml(it.front)}"></td><td><input class="input" data-imp-b="${idx}" value="${escapeHtml(it.back)}"></td><td>${existingFronts.has(normalizeText(it.front)) ? '<span class="badge badge-warning">Dup</span>' : '<span class="badge badge-success">New</span>'}</td><td><button class="btn btn-icon btn-sm" data-imp-del="${idx}">${ICONS.trash}</button></td></tr>`).join('')}
+        </tbody></table></div></div>` : ''}`;
+    root.querySelector('#impDeckSel').addEventListener('change', (e) => { impState.targetDeckId = e.target.value; renderImport(root); });
+    root.querySelector('#impRaw').addEventListener('input', (e) => { impState.rawText = e.target.value; });
+    root.querySelector('#impSkipDup').addEventListener('change', (e) => { impState.skipDuplicates = e.target.checked; });
+    root.querySelector('#impParseBtn').addEventListener('click', () => { impState.parsed = smartParseImportText(impState.rawText); renderImport(root); });
+    root.querySelectorAll('[data-imp-f]').forEach(el => el.addEventListener('input', () => { impState.parsed[Number(el.dataset.impF)].front = el.value; }));
+    root.querySelectorAll('[data-imp-b]').forEach(el => el.addEventListener('input', () => { impState.parsed[Number(el.dataset.impB)].back = el.value; }));
+    root.querySelectorAll('[data-imp-del]').forEach(el => el.addEventListener('click', () => { impState.parsed.splice(Number(el.dataset.impDel), 1); renderImport(root); }));
+    const cm = root.querySelector('#impCommitBtn'); if (cm) cm.addEventListener('click', () => {
+      let added = 0; impState.parsed.forEach(it => {
+        if (!it.front.trim() || (impState.skipDuplicates && existingFronts.has(normalizeText(it.front)))) return;
+        state.cards.push({ id: uid('card'), deckId: impState.targetDeckId, type: 'basic', front: it.front.trim(), back: it.back.trim(), note: '', tags: ['imported'], starred: false, flagged: false, suspended: false, srs: { due: Date.now() - 1000, interval: 0, ease: 2.5, reps: 0, lapses: 0, stability: 0, difficulty: 5, box: 1, lastReview: 0 } });
+        existingFronts.add(normalizeText(it.front)); added++;
+      });
+      impState.parsed = []; impState.rawText = ''; saveState(); renderImport(root); toast(`${added} cards imported`, 'success');
+    });
+    root.querySelector('#expJsonBtn').addEventListener('click', () => downloadFile('memora-backup.json', JSON.stringify(state, null, 2), 'application/json'));
+    root.querySelector('#expCsvBtn').addEventListener('click', () => downloadFile('memora-deck.csv', 'front,back,tags\n' + state.cards.filter(c => c.deckId === impState.targetDeckId).map(c => `"${(c.front || '').replace(/"/g, '""')}","${(c.back || '').replace(/"/g, '""')}","${(c.tags || []).join(' ')}"`).join('\n'), 'text/csv'));
+    root.querySelector('#expTsvBtn').addEventListener('click', () => downloadFile('memora-deck.tsv', state.cards.filter(c => c.deckId === impState.targetDeckId).map(c => `${(c.front || '').replace(/\t|\n/g, ' ')}\t${(c.back || '').replace(/\t|\n/g, ' ')}`).join('\n'), 'text/tab-separated-values'));
+    root.querySelector('#expMdBtn').addEventListener('click', () => downloadFile('memora-deck.md', `# ${getDeckById(impState.targetDeckId)?.name || 'Deck'}\n\n` + state.cards.filter(c => c.deckId === impState.targetDeckId).map((c, i) => `### ${i + 1}. ${c.front}\n${c.back}`).join('\n\n'), 'text/markdown'));
+    root.querySelector('#impBackupFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.decks) && Array.isArray(p.cards)) { state = p; saveState(); render(); toast('Backup restored', 'success'); } } catch (_e) { toast('Invalid JSON', 'danger'); } };
+      r.readAsText(f);
+    });
+  }
+
+  function renderAI(root) {
+    const ai = state.settings.ai;
+    root.innerHTML = `<div class="grid grid-2 mb-3">
+      <div class="card"><div class="card-title">${t('ai')}</div>
+        <div class="field"><label class="field-label">API Endpoint</label><input class="input ltr-num" id="aiEp" value="${escapeHtml(ai.endpoint)}"></div>
+        <div class="grid grid-2"><div class="field"><label class="field-label">API Key</label><input class="input ltr-num" type="password" id="aiKey" value="${escapeHtml(ai.apiKey)}" placeholder="sk-..."></div><div class="field"><label class="field-label">Model</label><input class="input ltr-num" id="aiModel" value="${escapeHtml(ai.model)}"></div></div>
+        <div class="flex gap-2"><button class="btn btn-sm" id="aiSaveBtn">${t('save')}</button><button class="btn btn-sm" id="aiTestBtn">Test Connection</button></div>
+        ${aiState.status ? `<div class="mt-3 card-sub" style="padding:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;">${escapeHtml(aiState.status)}</div>` : ''}
+      </div>
+      <div class="card"><div class="card-title">Generate Flashcard Suggestions</div>
+        <div class="field"><textarea class="textarea" id="aiPrompt" style="min-height:110px;" placeholder="Topic or text...">${escapeHtml(aiState.prompt)}</textarea></div>
+        <button class="btn btn-primary" id="aiGenBtn">${ICONS.ai} Generate</button>
+      </div></div>
+      ${aiState.suggestions.length ? `<div class="card"><div class="card-title"><span>Suggestions</span><button class="btn btn-primary btn-sm" id="aiSaveAllBtn">Save All</button></div>
+        <div class="flex-col gap-2">${aiState.suggestions.map((s, i) => `<div style="padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;"><strong>${i + 1}. ${escapeHtml(s.front)}</strong><div class="card-sub">${escapeHtml(s.back)}</div></div>`).join('')}</div></div>` : ''}`;
+    root.querySelector('#aiEp').addEventListener('input', (e) => { ai.endpoint = e.target.value; });
+    root.querySelector('#aiKey').addEventListener('input', (e) => { ai.apiKey = e.target.value; });
+    root.querySelector('#aiModel').addEventListener('input', (e) => { ai.model = e.target.value; });
+    root.querySelector('#aiPrompt').addEventListener('input', (e) => { aiState.prompt = e.target.value; });
+    root.querySelector('#aiSaveBtn').addEventListener('click', () => { saveState(); toast('Saved', 'success'); });
+    root.querySelector('#aiTestBtn').addEventListener('click', async () => {
+      if (/^http:\/\/(localhost|127\.0\.0\.1)/i.test(ai.endpoint) && !(window.memoraAPI && window.memoraAPI.isElectron)) {
+        aiState.status = 'Private local server endpoints are only reachable in the Windows desktop app (.exe).'; renderAI(root); return;
+      }
+      if (!ai.apiKey) { aiState.status = 'Offline mode: enter an API key to test live generation.'; renderAI(root); return; }
+      try {
+        const res = await fetch(ai.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ai.apiKey}` }, body: JSON.stringify({ model: ai.model, messages: [{ role: 'user', content: 'ping' }], max_tokens: 5 }) });
+        aiState.status = res.ok ? 'Connection OK!' : `HTTP ${res.status}`;
+      } catch (err) { aiState.status = `Offline / error: ${err.message}`; }
+      renderAI(root);
+    });
+    root.querySelector('#aiGenBtn').addEventListener('click', async () => {
+      if (!ai.apiKey || (/^http:\/\/(localhost|127\.0\.0\.1)/i.test(ai.endpoint) && !(window.memoraAPI && window.memoraAPI.isElectron))) {
+        aiState.status = 'Offline mode active: configure an API key or paste AI output in Import/Export.'; renderAI(root); return;
+      }
+      try {
+        const res = await fetch(ai.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ai.apiKey}` }, body: JSON.stringify({ model: ai.model, messages: [{ role: 'system', content: 'Return flashcards as Q: ...\nA: ...' }, { role: 'user', content: aiState.prompt }] }) });
+        const data = await res.json(); aiState.suggestions = smartParseImportText(data.choices?.[0]?.message?.content || ''); aiState.status = `${aiState.suggestions.length} suggestions generated.`;
+      } catch (err) { aiState.status = `Offline / error: ${err.message}`; }
+      renderAI(root);
+    });
+    const sa = root.querySelector('#aiSaveAllBtn'); if (sa) sa.addEventListener('click', () => {
+      const dk = state.decks[0]?.id; if (!dk) return;
+      aiState.suggestions.forEach(s => state.cards.push({ id: uid('card'), deckId: dk, type: 'basic', front: s.front, back: s.back, note: '', tags: ['ai'], starred: false, flagged: false, suspended: false, srs: { due: Date.now() - 1000, interval: 0, ease: 2.5, reps: 0, lapses: 0, stability: 0, difficulty: 5, box: 1, lastReview: 0 } }));
+      aiState.suggestions = []; saveState(); renderAI(root); toast('Saved', 'success');
+    });
+  }
+
+  function renderExtensions(root) {
+    const defs = [
+      ['mindmaps', t('mindmaps'), 'Markdown to interactive SVG mind maps'],
+      ['occlusion', t('occlusion'), 'Mask image regions for review'],
+      ['calendar', t('calendar'), 'Jalali/Gregorian due calendar'],
+      ['pomodoro', t('pomodoro'), 'Deck-linked focus timer'],
+      ['ai', t('ai'), 'Optional OpenAI/Ollama assistant'],
+      ['tts', 'Text-to-Speech (TTS)', 'Web Speech API pronunciation'],
+      ['leitner', 'Leitner Visualizer', '5-box visual distribution']
+    ];
+    root.innerHTML = `<div class="grid grid-2">${defs.map(([k, title, desc]) => `
+      <div class="card flex items-center justify-between gap-3"><div><strong>${escapeHtml(title)}</strong><div class="card-sub">${escapeHtml(desc)}</div></div>
+        <label class="switch"><input type="checkbox" data-ext="${k}" ${state.settings.extensions[k] ? 'checked' : ''}><span class="switch-track"><span class="switch-thumb"></span></span></label></div>`).join('')}</div>`;
+    root.querySelectorAll('[data-ext]').forEach(el => el.addEventListener('change', () => { state.settings.extensions[el.dataset.ext] = el.checked; saveState(); renderSidebar(); }));
+  }
+
+  function renderSettings(root) {
+    const s = state.settings; const sq = normalizeText(settingsSearch); const show = k => !sq || normalizeText(k).includes(sq);
+    root.innerHTML = `<div class="card mb-3"><input class="input" id="settingsSearchIn" placeholder="Search settings..." value="${escapeHtml(settingsSearch)}"></div>
+      <div class="grid grid-2">
+        ${show('theme language dark light accent radius font density') ? `<div class="card"><div class="card-title">Language & Appearance</div>
+          <div class="grid grid-2">
+            <div class="field"><label class="field-label">Language</label><select class="select" id="setLang"><option value="fa" ${s.lang === 'fa' ? 'selected' : ''}>فارسی (RTL)</option><option value="en" ${s.lang === 'en' ? 'selected' : ''}>English (LTR)</option></select></div>
+            <div class="field"><label class="field-label">Theme</label><select class="select" id="setTheme">${['dark','light','midnight','purple','emerald','rose','ocean'].map(th => `<option value="${th}" ${s.theme === th ? 'selected' : ''}>${th}</option>`).join('')}</select></div>
+          </div>
+          <div class="grid grid-3">
+            <div class="field"><label class="field-label">Accent</label><input class="input" type="color" id="setAccent" value="${escapeHtml(s.accent)}" style="height:38px;padding:3px;"></div>
+            <div class="field"><label class="field-label">Radius</label><input class="input" type="number" min="0" max="20" id="setRadius" value="${s.radius}"></div>
+            <div class="field"><label class="field-label">Font px</label><input class="input" type="number" min="12" max="18" id="setFont" value="${s.fontSize}"></div>
+          </div>
+          <div class="field"><label class="field-label">UI Density</label><select class="select" id="setDensity"><option value="compact" ${s.density === 'compact' ? 'selected' : ''}>Compact</option><option value="normal" ${s.density === 'normal' ? 'selected' : ''}>Normal</option><option value="comfortable" ${s.density === 'comfortable' ? 'selected' : ''}>Comfortable</option></select></div>
+        </div>` : ''}
+        ${show('study limits fsrs sm2 leitner goal retention') ? `<div class="card"><div class="card-title">Study & SRS Parameters</div>
+          <div class="grid grid-2">
+            <div class="field"><label class="field-label">${t('dailyGoal')}</label><input class="input" type="number" id="setGoal" value="${s.dailyGoal}"></div>
+            <div class="field"><label class="field-label">${t('algorithm')}</label><select class="select" id="setAlgo"><option value="fsrs" ${s.defaultAlgo === 'fsrs' ? 'selected' : ''}>FSRS</option><option value="sm2" ${s.defaultAlgo === 'sm2' ? 'selected' : ''}>SM-2</option><option value="leitner" ${s.defaultAlgo === 'leitner' ? 'selected' : ''}>Leitner</option></select></div>
+            <div class="field"><label class="field-label">FSRS Retention</label><input class="input" type="number" step="0.01" id="setRet" value="${s.fsrsRetention}"></div>
+            <div class="field"><label class="field-label">SM-2 Ease</label><input class="input" type="number" step="0.05" id="setEase" value="${s.sm2InitialEase}"></div>
+          </div></div>` : ''}
+        ${show('audio tts notification reminder') ? `<div class="card"><div class="card-title">Audio (TTS) & Notifications</div>
+          <div class="grid grid-2"><div class="field"><label class="field-label">Speed (${s.ttsRate}x)</label><input type="range" min="0.6" max="1.6" step="0.1" id="setTtsRate" value="${s.ttsRate}" style="width:100%;"></div>
+          <div class="field"><label class="field-label">Language</label><select class="select" id="setTtsLang"><option value="en-US" ${s.ttsLang === 'en-US' ? 'selected' : ''}>en-US</option><option value="fa-IR" ${s.ttsLang === 'fa-IR' ? 'selected' : ''}>fa-IR</option><option value="de-DE" ${s.ttsLang === 'de-DE' ? 'selected' : ''}>de-DE</option></select></div></div>
+          <div class="flex items-center justify-between mt-2"><span>Notifications</span><label class="switch"><input type="checkbox" id="setNotif" ${s.notificationsEnabled ? 'checked' : ''}><span class="switch-track"><span class="switch-thumb"></span></span></label></div>
+          <button class="btn btn-sm mt-3" id="testNotifBtn">Test Notification</button></div>` : ''}
+        ${show('backup reset data') ? `<div class="card"><div class="card-title">Data & Reset</div><div class="flex gap-2 wrap"><button class="btn btn-sm" id="setExpJson">Export JSON Backup</button><button class="btn btn-danger btn-sm" id="setResetBtn">Reset Defaults</button></div></div>` : ''}
+      </div>`;
+    root.querySelector('#settingsSearchIn').addEventListener('input', (e) => { settingsSearch = e.target.value; renderSettings(root); });
+    const bind = (id, fn) => { const el = root.querySelector(id); if (el) el.addEventListener('change', fn); };
+    bind('#setLang', e => { s.lang = e.target.value; saveState(); render(); });
+    bind('#setTheme', e => { s.theme = e.target.value; saveState(); applyAppearance(); });
+    bind('#setAccent', e => { s.accent = e.target.value; saveState(); applyAppearance(); });
+    bind('#setRadius', e => { s.radius = Number(e.target.value) || 10; saveState(); applyAppearance(); });
+    bind('#setFont', e => { s.fontSize = Number(e.target.value) || 14; saveState(); applyAppearance(); });
+    bind('#setDensity', e => { s.density = e.target.value; saveState(); applyAppearance(); });
+    bind('#setGoal', e => { s.dailyGoal = Math.max(1, Number(e.target.value) || 20); saveState(); });
+    bind('#setAlgo', e => { s.defaultAlgo = e.target.value; saveState(); });
+    bind('#setRet', e => { s.fsrsRetention = Math.min(0.97, Math.max(0.7, Number(e.target.value) || 0.9)); saveState(); });
+    bind('#setEase', e => { s.sm2InitialEase = Math.min(3.0, Math.max(1.3, Number(e.target.value) || 2.5)); saveState(); });
+    bind('#setTtsRate', e => { s.ttsRate = Number(e.target.value) || 1.0; saveState(); renderSettings(root); });
+    bind('#setTtsLang', e => { s.ttsLang = e.target.value; saveState(); });
+    bind('#setNotif', e => { s.notificationsEnabled = e.target.checked; saveState(); });
+    const tn = root.querySelector('#testNotifBtn'); if (tn) tn.addEventListener('click', () => sendNativeNotification('MEMORA', 'Notifications are working!'));
+    const ej = root.querySelector('#setExpJson'); if (ej) ej.addEventListener('click', () => downloadFile('memora-backup.json', JSON.stringify(state, null, 2), 'application/json'));
+    const rb = root.querySelector('#setResetBtn'); if (rb) rb.addEventListener('click', () => confirmModal('Reset all data to defaults?', () => { state = createDefaultState(); saveState(); render(); }));
+  }
+
+  function openGlobalSearch() {
+    openModal({
+      title: 'Global Search (Ctrl+K)',
+      bodyHtml: `<input class="input mb-3" id="gsInput" placeholder="${t('searchPlaceholder')}"><div id="gsResults"></div>`,
+      onMount: (root) => {
+        const inp = root.querySelector('#gsInput'), out = root.querySelector('#gsResults');
+        const update = () => {
+          const q = normalizeText(inp.value);
+          const dk = state.decks.filter(d => !q || normalizeText(d.name + ' ' + d.description).includes(q)).slice(0, 5);
+          const cr = state.cards.filter(c => q && normalizeText(c.front + ' ' + c.back + ' ' + (c.note || '') + ' ' + (c.tags || []).join(' ')).includes(q)).slice(0, 8);
+          const mm = state.mindmaps.filter(m => q && normalizeText(m.title + ' ' + m.markdown).includes(q)).slice(0, 4);
+          out.innerHTML = dk.map(d => `<div class="nav-item" data-gs-deck="${d.id}">${ICONS.decks}<span>${escapeHtml(d.name)}</span><span class="nav-badge">Deck</span></div>`).join('') +
+            cr.map(c => `<div class="nav-item" data-gs-card="${c.deckId}">${ICONS.study}<span>${escapeHtml((c.word || c.front).slice(0, 56))}</span><span class="nav-badge">Card</span></div>`).join('') +
+            mm.map(m => `<div class="nav-item" data-gs-mm="${m.id}">${ICONS.mindmaps}<span>${escapeHtml(m.title)}</span><span class="nav-badge">Map</span></div>`).join('');
+          out.querySelectorAll('[data-gs-deck]').forEach(el => el.addEventListener('click', () => { closeModal(); deckFilter.selectedDeckId = el.dataset.gsDeck; navigate('decks'); }));
+          out.querySelectorAll('[data-gs-card]').forEach(el => el.addEventListener('click', () => { closeModal(); startStudyForDeck(el.dataset.gsCard, 'cram'); }));
+          out.querySelectorAll('[data-gs-mm]').forEach(el => el.addEventListener('click', () => { closeModal(); mmState.activeId = el.dataset.gsMm; navigate('mindmaps'); }));
+        };
+        inp.addEventListener('input', update); update(); setTimeout(() => inp.focus(), 20);
+      }
+    });
+  }
+
+  function checkReminders() {
+    if (!state.settings.notificationsEnabled) return;
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const today = todayStr(now);
+    state.decks.forEach(d => {
+      if (d.archived || !d.reminderTime || d.reminderTime !== hhmm) return;
+      const key = `${d.id}_${today}_${hhmm}`;
+      if (state.lastRemindedMap[key]) return;
+      const st = getDeckStats(d.id);
+      if (st.due > 0) { state.lastRemindedMap[key] = true; saveState(); sendNativeNotification('MEMORA Reminder', `${d.name}: ${st.due} due`); }
+    });
+  }
+
+  function render() {
+    applyAppearance(); renderSidebar();
+    const root = document.getElementById('viewRoot');
+    if (activeView === 'dashboard') renderDashboard(root);
+    else if (activeView === 'study') renderStudy(root);
+    else if (activeView === 'decks') renderDecks(root);
+    else if (activeView === 'mindmaps') renderMindMaps(root);
+    else if (activeView === 'occlusion') renderOcclusion(root);
+    else if (activeView === 'calendar') renderCalendar(root);
+    else if (activeView === 'stats') renderStats(root);
+    else if (activeView === 'pomodoro') renderPomodoro(root);
+    else if (activeView === 'import') renderImport(root);
+    else if (activeView === 'ai') renderAI(root);
+    else if (activeView === 'extensions') renderExtensions(root);
+    else if (activeView === 'settings') renderSettings(root);
+  }
+
+  document.getElementById('searchIconSlot').innerHTML = ICONS.search;
+  document.getElementById('menuBtn').innerHTML = ICONS.menu;
+  document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('globalSearchBtn').addEventListener('click', openGlobalSearch);
+  document.getElementById('quickStudyBtn').addEventListener('click', () => startStudyForDeck('all', 'normal'));
+  document.getElementById('langToggleBtn').addEventListener('click', () => { state.settings.lang = state.settings.lang === 'fa' ? 'en' : 'fa'; saveState(); render(); });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openGlobalSearch(); return; }
+    if (e.key === 'Escape') { closeModal(); return; }
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.getElementById('modalRoot').innerHTML) return;
+    if (activeView === 'study' && studySession.currentId) {
+      if (e.code === 'Space' && !studySession.revealed) { e.preventDefault(); studySession.revealed = true; render(); }
+      else if (studySession.revealed && ['1','2','3','4'].includes(e.key)) { e.preventDefault(); rateCurrentCard(Number(e.key)); }
+      else if (e.key.toLowerCase() === 'e') { const c = state.cards.find(x => x.id === studySession.currentId); if (c) openCardEditorModal(c.deckId, c); }
+      else if (e.key.toLowerCase() === 's') { const c = state.cards.find(x => x.id === studySession.currentId); if (c) { c.starred = !c.starred; saveState(); render(); } }
+    }
+  });
+
+  setInterval(checkReminders, 30000);
+  render();
+})();
+</script>
+</body>
+</html>
